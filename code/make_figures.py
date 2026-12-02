@@ -6,6 +6,7 @@ Inputs:  screenshots/   PhotoLab screenshots: the lake photo, and the night phot
          exports/       exports of the night photo
          test_images/   the four test images
          test_exports/  PhotoLab's exports of the test images
+         our_exports/   the results of our program (written by miniature.py)
 Outputs: en/figures/*.png, with English labels
          (and fr/figures/*.png with French labels, if there is a fr/ folder next to en/)
 
@@ -34,6 +35,7 @@ EXPORTS = ROOT / "exports"
 SCREENSHOTS = ROOT / "screenshots"
 TEST_IMAGES = ROOT / "test_images"
 TEST_EXPORTS = ROOT / "test_exports"
+OUR_EXPORTS = ROOT / "our_exports"
 
 
 def font():
@@ -74,6 +76,8 @@ TEXT = {
         "radius_before": "Avant le flou : deux pixels noirs, A et B, et leurs voisins",
         "radius_after": "Après le flou : l'export de PhotoLab à Flou 100",
         "radius": "rayon",
+        "validation_cols": ["PhotoLab (N02, Flou 100)", "Notre programme, mêmes réglages"],
+        "validation_rows": ["haut de la photo", "bas de la photo"],
     },
     "en": {
         "pct": "{}%",
@@ -98,6 +102,8 @@ TEXT = {
         "radius_before": "Before the blur: two black pixels, A and B, and their neighbors",
         "radius_after": "After the blur: PhotoLab's export at Blur 100",
         "radius": "radius",
+        "validation_cols": ["PhotoLab (N02, Blur 100)", "Our program, same settings"],
+        "validation_rows": ["top of the photo", "bottom of the photo"],
     },
 }
 
@@ -388,6 +394,27 @@ def figure_radius(lang):
     save(fig, lang, "fig_radius.png")
 
 
+# ====================================================================== validation: our program next to PhotoLab
+TOP = (1400, 0, 2800, 900)                       # part of the top of the night photo, down to the solid line
+BOTTOM = (100, 2100, 1500, 3000)                 # part of the bottom, from the solid line down
+
+
+def figure_validation(lang):
+    """The night photo at Blur 100, at the top and at the bottom: PhotoLab's export next to the result of our program."""
+    t = TEXT[lang]
+    versions = [night("N02"), Image.open(OUR_EXPORTS / "nuitN02_flou100.png")]
+    fig, axs = plt.subplots(2, 2, figsize=(6.3, 4.2))
+    for row, (box, label) in enumerate(zip([TOP, BOTTOM], t["validation_rows"])):
+        for ax, image in zip(axs[row], versions):
+            ax.imshow(image.crop(box), extent=(box[0], box[2], box[3], box[1]))
+            no_axes(ax)
+        axs[row, 0].set_ylabel(label)
+    for ax, title in zip(axs[0], t["validation_cols"]):
+        ax.set_title(title)
+    fig.tight_layout(pad=0.4)
+    save(fig, lang, "fig_validation.png")
+
+
 if __name__ == "__main__":
     for lang in TEXT:
         if not (ROOT / lang).is_dir():           # only the languages that have a notes folder
@@ -401,3 +428,4 @@ if __name__ == "__main__":
         figure_test_column(lang)
         figure_test_disc(lang)
         figure_radius(lang)
+        figure_validation(lang)

@@ -60,5 +60,3 @@ if __name__ == "__main__":
         image = read(EXPORTS / f"{name}.tif")
         row = image[DISC_Y[0], :, 1]
         print(f"  {name + '.tif':14} {spot_width(image, DISC_Y[0]):3d}  {int((row > 0).sum()):3d}  {row[DISC_X]:3d}")
-    white = int((read(ORIGINALS / "disc.tif")[..., 1] == 255).sum())
-    print(f"  disc.tif has {white} white pixels")

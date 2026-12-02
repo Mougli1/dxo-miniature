@@ -30,7 +30,7 @@
 \begin{document}
 
 {\LARGE\bfseries DxO PhotoLab Miniature Effect: notes}\par
-{\small 15 November 2026}
+{\small 2 December 2026}
 
 \section*{A few observations}
 
@@ -248,9 +248,9 @@ This first version gives back the sharp band, the progression of the blur and ro
 
 So we make a fourth hypothesis: the average is weighted. Each neighbor counts with a weight, larger if it is light, and we divide by the sum of the weights instead of the number of neighbors. This does not contradict hypothesis 1: the position decides the radius, and the value of the pixels only their weight in the average. It would also explain the shrinking black squares, since at the edge of a black square the neighboring white pixels win.
 
-Two of our images let us test this hypothesis, and set the weight. If a white pixel weighs P times more than a black pixel, an area that is half white, half black gives \mbox{255 × P / (P + 1)}, and to find the 248 of the checkerboard we need \mbox{P = 35} or so. The disc gives a second calculation, independent of the first. At Blur 100, the neighborhood of the pixel in the middle of the spot contains about 18,600 pixels, including the 349 white pixels of the starting disc. The weighted average is then \mbox{255 × 349 × P / (349 × P + 18,250)}, and we measure 87 at the center of the spot: we need \mbox{P = 27} or so. Two very different images give about the same P: the hypothesis holds on these two images, and we take \mbox{P = 30}.
+The checkerboard lets us set this weight. If a white pixel weighs P times more than a black pixel, an area that is half white, half black gives \mbox{255 × P / (P + 1)}, and to find the 248 of the checkerboard we need \mbox{P = 35} or so. So we take \mbox{P = 35}.
 
-For grays, on the other hand, our tests say nothing, since our images only contain black and white. Until we know better, we take a simple formula that is 1 for black and 30 for white: \mbox{weight = 30 / (30 - 29 × v)}, where v is the value of the pixel between 0 (black) and 1 (white). It mostly gives weight to pixels that are almost white: 2 for a mid-gray, 8 for a very light gray. It is a choice, which will have to be checked on the photos, just like the fact of processing red, green and blue separately.
+There remain the values between black and white. There, our tests say nothing, since our images only contain black and white. We look for a formula such that \mbox{weight(0) = 1} and \mbox{weight(1) = 35}, where v is the value of the pixel between 0 (black) and 1 (white), and we take the simplest one, a straight line: \mbox{weight(v) = 1 + 34 × v}.
 
 \needspace{24\baselineskip}
 \subsection*{The pseudo-code}
@@ -275,10 +275,71 @@ for each row of pixels, at height y:
             D \(\leftarrow\) pixels of the original image within one radius of this pixel, itself included
             output \(\leftarrow\) sum over D of weight(v) × v  /  sum over D of weight(v)
 
-with weight(v) = 30 / (30 - 29 × v)
+with weight(v) = 1 + 34 × v
 \end{alltt}
 }
 
 All this corresponds to the ``Circular'' shape. With ``6 blades'', the disc would have to be replaced by a hexagon (figure~\ref{fig:lamp}).
+
+\FloatBarrier
+\needspace{10\baselineskip}
+\section*{Validation}
+
+We translated the pseudo-code into Python without adding anything to it: this is \texttt{code/miniature.py}. To keep the computation fast, the program adds up the neighbors by whole pieces of rows rather than one by one, which gives the same result. We ran it with the same settings as our PhotoLab exports, and we compare its results with these exports in two ways: by looking at the images side by side, which is the qualitative validation, then by measuring what separates them, which is the quantitative validation. The numbers come from \texttt{code/compare\_with\_photolab.py}.
+
+We start with the test images. This is not a real validation yet, since the radius of 77 and the weight of 35 were set on these images: we only check that the program gives back what we built it for.
+
+{\small
+\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}}
+\hline
+ & PhotoLab & Our program \\
+\hline
+Checkerboard, where it is completely blurred & 248 & 248 \\
+Column, width of the four spots at the top & 155, 155, 107, 64 & 157, 157, 109, 63 \\
+Disc at Blur 25, 50, 75 and 100, width & 54, 85, 121, 155 & 53, 85, 121, 157 \\
+Disc, value at the center & 236, 181, 121, 87 & 239, 188, 139, 102 \\
+\hline
+\end{tabular}
+\end{center}
+}
+
+The blurred checkerboard is exactly right, which is normal since the weight of 35 comes from it. The widths of the spots are right to within two pixels, for the column as for the disc. On the other hand, the center of the disc is too light, mostly at Blur 75 and 100: 139 instead of 121, then 102 instead of 87.
+
+We move on to the night photo, and this one is the real validation: neither the 77 nor the 35 comes from it, and it contains colors and all the values between black and white, which our test images do not have. We apply the program to the original photo, with the lines at their default place and the blur at 50 then at 100, and we compare with the exports N01 and N02.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_validation.png}
+  \caption{The night photo at Blur 100: on the left PhotoLab's export, on the right the result of our program, for a piece of the top of the photo and a piece of the bottom (1400~×~900 pixels each).}
+  \label{fig:validation}
+\end{figure}
+
+For the qualitative validation, we look at the two images side by side (figure~\ref{fig:validation}). What is the same: the round spots are in the same places, they have the same size, and the blur grows in the same way as we move away from the sharp band. What differs: our spots are paler and less colored than PhotoLab's, the dark background between them is lighter, and the white lamps at the bottom stand out less.
+
+For the quantitative validation, we measure the mean gap between two images: the difference between their values (from 0 to 255), without its sign, averaged over all the pixels of a zone and over the three colors. In the table, ``effect'' is the mean gap between PhotoLab's export and the original photo, that is, what the effect changes, and ``gap'' is the mean gap between our result and PhotoLab's export.
+
+{\small
+\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{lcccc}
+\hline
+ & \multicolumn{2}{c}{Blur 50} & \multicolumn{2}{c}{Blur 100} \\
+Zone (rows of pixels) & effect & gap & effect & gap \\
+\hline
+Top, blurred (0 to 899) & 11.8 & 5.5 & 16.1 & 7.9 \\
+Sharp band (900 to 2099) & 0.5 & 0.5 & 0.5 & 0.5 \\
+Bottom, blurred (2100 to 2999) & 17.3 & 5.6 & 25.6 & 8.0 \\
+\hline
+\end{tabular}
+\end{center}
+}
+
+In the sharp band, only 0.5 levels remain: there our result is the original photo, and PhotoLab's export hardly differs from it. In the blurred zones, our result is 5.5 to 8 levels away from PhotoLab's, while the effect changes these zones by 12 to 26 levels. So the gap is two to three times smaller than what the effect changes: the program goes a good part of the way, but not all of it. At the top of the photo, our result is lighter than PhotoLab's, by 6.4 levels on average at Blur 100. At the bottom, it is a little darker, by 1.7 levels. This matches what we see in the figure.
+
+Overall, the program gives back well where the blur is and what size it has: the sharp band, the progression, the size and the shape of the spots. It gives back less well the way of mixing the pixels, since its rendering is paler than PhotoLab's. This rendering depends on two choices that our test images could not help us set, the formula of the weights between black and white and the separate processing of the three colors: they are the first to revisit. With our straight line, a mid-gray weighs 18, more than half the weight of a white, so everything that is a little light spreads almost as much as the lamps.
+
+There is also what we have not checked. The maximum radius of 77 pixels holds for 4000~×~3000 pixel images, and we do not know how it changes with the size of the image. We only compared the night photo: for the lake photo, we only have screenshots, no export, so nothing to compare pixel by pixel. And the program only handles the ``Circular'' shape.
 
 \end{document}
