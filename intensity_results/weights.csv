@@ -1,0 +1,45 @@
+image,group,region,gray,weight,weight_if_half_level_lower,weight_if_half_level_higher
+checker4_000_032,black and gray,top,31.97,0.482,0.449,0.517
+checker4_000_032,black and gray,bottom,31.97,0.482,0.449,0.517
+checker4_000_032,black and gray,top narrow,31.97,0.482,0.449,0.517
+checker4_000_032,black and gray,bottom narrow,31.97,0.482,0.449,0.517
+checker4_000_064,black and gray,top,63.98,0.747,0.723,0.771
+checker4_000_064,black and gray,bottom,63.98,0.747,0.723,0.771
+checker4_000_064,black and gray,top narrow,63.98,0.747,0.723,0.771
+checker4_000_064,black and gray,bottom narrow,63.98,0.747,0.723,0.771
+checker4_000_096,black and gray,top,96.0,0.99,0.97,1.011
+checker4_000_096,black and gray,bottom,96.0,0.99,0.97,1.011
+checker4_000_096,black and gray,top narrow,96.0,0.99,0.97,1.011
+checker4_000_096,black and gray,bottom narrow,96.0,0.99,0.97,1.011
+checker4_000_128,black and gray,top,128.0,1.462,1.438,1.485
+checker4_000_128,black and gray,bottom,128.0,1.462,1.438,1.485
+checker4_000_128,black and gray,top narrow,128.0,1.462,1.438,1.485
+checker4_000_128,black and gray,bottom narrow,128.0,1.462,1.438,1.485
+checker4_000_160,black and gray,top,160.01,2.161,2.13,2.193
+checker4_000_160,black and gray,bottom,160.01,2.161,2.13,2.193
+checker4_000_160,black and gray,top narrow,160.01,2.161,2.13,2.193
+checker4_000_160,black and gray,bottom narrow,160.01,2.161,2.13,2.193
+checker4_000_192,black and gray,top,192.01,3.38,3.33,3.43
+checker4_000_192,black and gray,bottom,192.01,3.38,3.33,3.43
+checker4_000_192,black and gray,top narrow,192.01,3.38,3.33,3.43
+checker4_000_192,black and gray,bottom narrow,192.01,3.38,3.33,3.43
+checker4_000_224,black and gray,top,224.0,6.474,6.351,6.601
+checker4_000_224,black and gray,bottom,224.0,6.474,6.351,6.601
+checker4_000_224,black and gray,top narrow,224.0,6.474,6.351,6.601
+checker4_000_224,black and gray,bottom narrow,224.0,6.474,6.351,6.601
+checker4_000_255,black and gray,top,255.0,32.775,30.677,35.17
+checker4_000_255,black and gray,bottom,255.0,32.775,30.677,35.17
+checker4_000_255,black and gray,top narrow,255.0,32.775,30.677,35.17
+checker4_000_255,black and gray,bottom narrow,255.0,32.775,30.677,35.17
+checker50_000_255,old checkerboard,top,255.0,32.73,30.638,35.119
+checker50_000_255,old checkerboard,bottom,255.0,32.73,30.638,35.119
+checker50_000_255,old checkerboard,top narrow,255.0,32.73,30.638,35.119
+checker50_000_255,old checkerboard,bottom narrow,255.0,32.73,30.638,35.119
+white25,share of white,top,255.0,32.548,31.741,33.394
+white25,share of white,bottom,255.0,32.565,31.757,33.411
+white25,share of white,top narrow,255.0,32.532,31.725,33.377
+white25,share of white,bottom narrow,255.0,32.598,31.789,33.446
+white75,share of white,top,255.0,29.283,24.889,35.532
+white75,share of white,bottom,255.0,29.283,24.889,35.532
+white75,share of white,top narrow,255.0,29.283,24.889,35.532
+white75,share of white,bottom narrow,255.0,29.283,24.889,35.532

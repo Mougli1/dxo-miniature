@@ -27,18 +27,29 @@ def weight(v):
     return 1 + 34 * v
 
 
+def weight_previous(v):
+    """The first formula of the notes: 1 for black, 30 for white, and grays far below the straight line
+    (2 for a mid-gray, 8 for a very light gray).
+
+    Optional: the intensity experiment (analyze_intensity_tests.py) found it closer to PhotoLab than the
+    straight line, on the checkerboards of grays and on the night photo. The straight line stays the default.
+    """
+    return 30 / (30 - 29 * v)
+
+
 def running_sums(values):
     """Sums along every row, from left to right, after adding a margin of zeros on both sides."""
     return np.cumsum(np.pad(values, ((0, 0), (SIDE, SIDE), (0, 0))), axis=1)
 
 
-def miniature(image, slider_top, slider_bottom, y1, y2, y3, y4):
+def miniature(image, slider_top, slider_bottom, y1, y2, y3, y4, weight=weight):
     """Apply the effect to an image and return the result.
 
     image                      height x width x 3 values (red, green, blue), each from 0 (black) to 1 (white)
     slider_top, slider_bottom  the two Blur sliders, from 0 to 100
     y1 < y2 < y3 < y4          heights of the four lines of the tool, in pixels from the top:
                                dashed, solid, solid, dashed
+    weight                     how much a value counts in the average: weight (default) or weight_previous
     """
     height, width, _ = image.shape
 

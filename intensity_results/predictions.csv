@@ -1,0 +1,91 @@
+image,group,low,high,share,model,predicted
+checker4_000_032,black and gray,0,32,0.5,uniform,16.0
+checker4_000_032,black and gray,0,32,0.5,current linear,26.89
+checker4_000_032,black and gray,0,32,0.5,previous reciprocal,17.03
+checker4_000_032,black and gray,0,32,0.5,power transform,31.12
+checker4_000_032,black and gray,0,32,0.5,sRGB linear light,20.45
+checker4_000_064,black and gray,0,64,0.5,uniform,32.0
+checker4_000_064,black and gray,0,64,0.5,current linear,57.92
+checker4_000_064,black and gray,0,64,0.5,previous reciprocal,36.42
+checker4_000_064,black and gray,0,64,0.5,power transform,62.24
+checker4_000_064,black and gray,0,64,0.5,sRGB linear light,44.43
+checker4_000_096,black and gray,0,96,0.5,uniform,48.0
+checker4_000_096,black and gray,0,96,0.5,current linear,89.51
+checker4_000_096,black and gray,0,96,0.5,previous reciprocal,58.68
+checker4_000_096,black and gray,0,96,0.5,power transform,93.36
+checker4_000_096,black and gray,0,96,0.5,sRGB linear light,68.4
+checker4_000_128,black and gray,0,128,0.5,uniform,64.0
+checker4_000_128,black and gray,0,128,0.5,current linear,121.29
+checker4_000_128,black and gray,0,128,0.5,previous reciprocal,84.5
+checker4_000_128,black and gray,0,128,0.5,power transform,124.49
+checker4_000_128,black and gray,0,128,0.5,sRGB linear light,92.37
+checker4_000_160,black and gray,0,160,0.5,uniform,80.0
+checker4_000_160,black and gray,0,160,0.5,current linear,153.14
+checker4_000_160,black and gray,0,160,0.5,previous reciprocal,114.82
+checker4_000_160,black and gray,0,160,0.5,power transform,155.61
+checker4_000_160,black and gray,0,160,0.5,sRGB linear light,116.35
+checker4_000_192,black and gray,0,192,0.5,uniform,96.0
+checker4_000_192,black and gray,0,192,0.5,current linear,185.04
+checker4_000_192,black and gray,0,192,0.5,previous reciprocal,150.92
+checker4_000_192,black and gray,0,192,0.5,power transform,186.73
+checker4_000_192,black and gray,0,192,0.5,sRGB linear light,140.32
+checker4_000_224,black and gray,0,224,0.5,uniform,112.0
+checker4_000_224,black and gray,0,224,0.5,current linear,216.97
+checker4_000_224,black and gray,0,224,0.5,previous reciprocal,194.64
+checker4_000_224,black and gray,0,224,0.5,power transform,217.85
+checker4_000_224,black and gray,0,224,0.5,sRGB linear light,164.29
+checker4_000_255,black and gray,0,255,0.5,uniform,127.5
+checker4_000_255,black and gray,0,255,0.5,current linear,247.92
+checker4_000_255,black and gray,0,255,0.5,previous reciprocal,246.77
+checker4_000_255,black and gray,0,255,0.5,power transform,248.0
+checker4_000_255,black and gray,0,255,0.5,sRGB linear light,187.52
+checker50_000_255,old checkerboard,0,255,0.5,uniform,127.5
+checker50_000_255,old checkerboard,0,255,0.5,current linear,247.92
+checker50_000_255,old checkerboard,0,255,0.5,previous reciprocal,246.77
+checker50_000_255,old checkerboard,0,255,0.5,power transform,248.0
+checker50_000_255,old checkerboard,0,255,0.5,sRGB linear light,187.52
+checker4_064_192,held out,64,192,0.5,uniform,128.0
+checker4_064_192,held out,64,192,0.5,current linear,158.23
+checker4_064_192,held out,64,192,0.5,previous reciprocal,158.16
+checker4_064_192,held out,64,192,0.5,power transform,186.73
+checker4_064_192,held out,64,192,0.5,sRGB linear light,146.41
+checker4_128_255,held out,128,255,0.5,uniform,191.5
+checker4_128_255,held out,128,255,0.5,current linear,211.76
+checker4_128_255,held out,128,255,0.5,previous reciprocal,247.28
+checker4_128_255,held out,128,255,0.5,power transform,248.0
+checker4_128_255,held out,128,255,0.5,sRGB linear light,204.62
+checker4_064_255,held out,64,255,0.5,uniform,159.5
+checker4_064_255,held out,64,255,0.5,current linear,214.11
+checker4_064_255,held out,64,255,0.5,previous reciprocal,246.95
+checker4_064_255,held out,64,255,0.5,power transform,248.0
+checker4_064_255,held out,64,255,0.5,sRGB linear light,191.76
+white25,share of white,0,255,0.25,uniform,63.75
+white25,share of white,0,255,0.25,current linear,234.87
+white25,share of white,0,255,0.25,previous reciprocal,231.82
+white25,share of white,0,255,0.25,power transform,241.19
+white25,share of white,0,255,0.25,sRGB linear light,136.96
+white75,share of white,0,255,0.75,uniform,191.25
+white75,share of white,0,255,0.75,current linear,252.59
+white75,share of white,0,255,0.75,previous reciprocal,252.2
+white75,share of white,0,255,0.75,power transform,252.07
+white75,share of white,0,255,0.75,sRGB linear light,224.61
+disc_025,disc,0,255,0.29652,uniform,75.61
+disc_025,disc,0,255,0.29652,current linear,238.81
+disc_025,disc,0,255,0.29652,previous reciprocal,236.31
+disc_025,disc,0,255,0.29652,power transform,242.85
+disc_025,disc,0,255,0.29652,sRGB linear light,148.09
+disc_050,disc,0,255,0.07475,uniform,19.06
+disc_050,disc,0,255,0.07475,current linear,188.38
+disc_050,disc,0,255,0.07475,previous reciprocal,180.52
+disc_050,disc,0,255,0.07475,power transform,229.78
+disc_050,disc,0,255,0.07475,sRGB linear light,77.27
+disc_075,disc,0,255,0.03331,uniform,8.49
+disc_075,disc,0,255,0.03331,current linear,139.41
+disc_075,disc,0,255,0.03331,previous reciprocal,129.62
+disc_075,disc,0,255,0.03331,power transform,222.44
+disc_075,disc,0,255,0.03331,sRGB linear light,51.17
+disc_100,disc,0,255,0.01876,uniform,4.78
+disc_100,disc,0,255,0.01876,current linear,102.22
+disc_100,disc,0,255,0.01876,previous reciprocal,92.94
+disc_100,disc,0,255,0.01876,power transform,217.37
+disc_100,disc,0,255,0.01876,sRGB linear light,37.3

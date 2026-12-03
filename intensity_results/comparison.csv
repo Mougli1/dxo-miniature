@@ -1,0 +1,163 @@
+image,group,model,measured,predicted,error
+checker4_000_032,black and gray,uniform,10.4,15.98,5.58
+checker4_000_032,black and gray,current linear,10.4,26.87,16.47
+checker4_000_032,black and gray,previous reciprocal,10.4,17.02,6.62
+checker4_000_032,black and gray,power transform,10.4,31.09,20.69
+checker4_000_032,black and gray,sRGB linear light,10.4,20.43,10.03
+checker4_000_032,black and gray,"linear, refitted",10.4,19.31,8.91
+checker4_000_032,black and gray,"power weighting, fitted",10.4,15.99,5.59
+checker4_000_032,black and gray,"power transform, refitted",10.4,25.92,15.52
+checker4_000_032,black and gray,"piecewise, from the weights",10.4,10.4,0.0
+checker4_000_064,black and gray,uniform,27.35,31.99,4.64
+checker4_000_064,black and gray,current linear,27.35,57.9,30.55
+checker4_000_064,black and gray,previous reciprocal,27.35,36.4,9.05
+checker4_000_064,black and gray,power transform,27.35,62.22,34.87
+checker4_000_064,black and gray,sRGB linear light,27.35,44.41,17.06
+checker4_000_064,black and gray,"linear, refitted",27.35,43.01,15.66
+checker4_000_064,black and gray,"power weighting, fitted",27.35,32.08,4.73
+checker4_000_064,black and gray,"power transform, refitted",27.35,51.87,24.52
+checker4_000_064,black and gray,"piecewise, from the weights",27.35,27.35,0.0
+checker4_000_096,black and gray,uniform,47.77,48.0,0.23
+checker4_000_096,black and gray,current linear,47.77,89.51,41.74
+checker4_000_096,black and gray,previous reciprocal,47.77,58.68,10.91
+checker4_000_096,black and gray,power transform,47.77,93.36,45.59
+checker4_000_096,black and gray,sRGB linear light,47.77,68.4,20.63
+checker4_000_096,black and gray,"linear, refitted",47.77,69.16,21.39
+checker4_000_096,black and gray,"power weighting, fitted",47.77,49.29,1.52
+checker4_000_096,black and gray,"power transform, refitted",47.77,77.83,30.06
+checker4_000_096,black and gray,"piecewise, from the weights",47.77,47.77,0.0
+checker4_000_128,black and gray,uniform,76.0,64.0,-12.0
+checker4_000_128,black and gray,current linear,76.0,121.29,45.29
+checker4_000_128,black and gray,previous reciprocal,76.0,84.5,8.5
+checker4_000_128,black and gray,power transform,76.0,124.49,48.49
+checker4_000_128,black and gray,sRGB linear light,76.0,92.37,16.37
+checker4_000_128,black and gray,"linear, refitted",76.0,96.8,20.8
+checker4_000_128,black and gray,"power weighting, fitted",76.0,71.95,-4.05
+checker4_000_128,black and gray,"power transform, refitted",76.0,103.77,27.77
+checker4_000_128,black and gray,"piecewise, from the weights",76.0,76.0,0.0
+checker4_000_160,black and gray,uniform,109.39,80.0,-29.39
+checker4_000_160,black and gray,current linear,109.39,153.15,43.76
+checker4_000_160,black and gray,previous reciprocal,109.39,114.83,5.44
+checker4_000_160,black and gray,power transform,109.39,155.62,46.23
+checker4_000_160,black and gray,sRGB linear light,109.39,116.35,6.96
+checker4_000_160,black and gray,"linear, refitted",109.39,125.44,16.05
+checker4_000_160,black and gray,"power weighting, fitted",109.39,106.85,-2.54
+checker4_000_160,black and gray,"power transform, refitted",109.39,129.73,20.34
+checker4_000_160,black and gray,"piecewise, from the weights",109.39,109.39,0.0
+checker4_000_192,black and gray,uniform,148.17,96.0,-52.17
+checker4_000_192,black and gray,current linear,148.17,185.05,36.88
+checker4_000_192,black and gray,previous reciprocal,148.17,150.94,2.77
+checker4_000_192,black and gray,power transform,148.17,186.74,38.57
+checker4_000_192,black and gray,sRGB linear light,148.17,140.33,-7.84
+checker4_000_192,black and gray,"linear, refitted",148.17,154.75,6.58
+checker4_000_192,black and gray,"power weighting, fitted",148.17,152.42,4.25
+checker4_000_192,black and gray,"power transform, refitted",148.17,155.67,7.5
+checker4_000_192,black and gray,"piecewise, from the weights",148.17,148.17,0.0
+checker4_000_224,black and gray,uniform,194.03,112.0,-82.03
+checker4_000_224,black and gray,current linear,194.03,216.97,22.94
+checker4_000_224,black and gray,previous reciprocal,194.03,194.64,0.61
+checker4_000_224,black and gray,power transform,194.03,217.85,23.82
+checker4_000_224,black and gray,sRGB linear light,194.03,164.29,-29.74
+checker4_000_224,black and gray,"linear, refitted",194.03,184.56,-9.47
+checker4_000_224,black and gray,"power weighting, fitted",194.03,198.68,4.65
+checker4_000_224,black and gray,"power transform, refitted",194.03,181.61,-12.42
+checker4_000_224,black and gray,"piecewise, from the weights",194.03,194.03,0.0
+checker4_000_255,black and gray,uniform,247.45,127.5,-119.95
+checker4_000_255,black and gray,current linear,247.45,247.92,0.47
+checker4_000_255,black and gray,previous reciprocal,247.45,246.77,-0.68
+checker4_000_255,black and gray,power transform,247.45,248.0,0.55
+checker4_000_255,black and gray,sRGB linear light,247.45,187.52,-59.93
+checker4_000_255,black and gray,"linear, refitted",247.45,213.79,-33.66
+checker4_000_255,black and gray,"power weighting, fitted",247.45,239.37,-8.08
+checker4_000_255,black and gray,"power transform, refitted",247.45,206.74,-40.71
+checker4_000_255,black and gray,"piecewise, from the weights",247.45,247.45,0.0
+checker50_000_255,old checkerboard,uniform,247.44,127.5,-119.94
+checker50_000_255,old checkerboard,current linear,247.44,247.92,0.48
+checker50_000_255,old checkerboard,previous reciprocal,247.44,246.77,-0.67
+checker50_000_255,old checkerboard,power transform,247.44,248.0,0.56
+checker50_000_255,old checkerboard,sRGB linear light,247.44,187.52,-59.92
+checker50_000_255,old checkerboard,"linear, refitted",247.44,213.79,-33.65
+checker50_000_255,old checkerboard,"power weighting, fitted",247.44,239.37,-8.07
+checker50_000_255,old checkerboard,"power transform, refitted",247.44,206.74,-40.7
+checker50_000_255,old checkerboard,"piecewise, from the weights",247.44,247.45,0.01
+checker4_064_192,held out,uniform,158.53,127.99,-30.54
+checker4_064_192,held out,current linear,158.53,158.24,-0.29
+checker4_064_192,held out,previous reciprocal,158.53,158.17,-0.36
+checker4_064_192,held out,power transform,158.53,186.74,28.21
+checker4_064_192,held out,sRGB linear light,158.53,146.41,-12.12
+checker4_064_192,held out,"linear, refitted",158.53,149.69,-8.84
+checker4_064_192,held out,"power weighting, fitted",158.53,165.49,6.96
+checker4_064_192,held out,"power transform, refitted",158.53,156.91,-1.62
+checker4_064_192,held out,"piecewise, from the weights",158.53,168.84,10.31
+checker4_128_255,held out,uniform,247.92,191.5,-56.42
+checker4_128_255,held out,current linear,247.92,211.76,-36.16
+checker4_128_255,held out,previous reciprocal,247.92,247.28,-0.64
+checker4_128_255,held out,power transform,247.92,248.0,0.08
+checker4_128_255,held out,sRGB linear light,247.92,204.62,-43.3
+checker4_128_255,held out,"linear, refitted",247.92,207.48,-40.44
+checker4_128_255,held out,"power weighting, fitted",247.92,245.18,-2.74
+checker4_128_255,held out,"power transform, refitted",247.92,212.94,-34.98
+checker4_128_255,held out,"piecewise, from the weights",247.92,249.58,1.66
+checker4_064_255,held out,uniform,247.65,159.49,-88.16
+checker4_064_255,held out,current linear,247.65,214.12,-33.53
+checker4_064_255,held out,previous reciprocal,247.65,246.95,-0.7
+checker4_064_255,held out,power transform,247.65,248.0,0.35
+checker4_064_255,held out,sRGB linear light,247.65,191.76,-55.89
+checker4_064_255,held out,"linear, refitted",247.65,200.88,-46.77
+checker4_064_255,held out,"power weighting, fitted",247.65,243.23,-4.42
+checker4_064_255,held out,"power transform, refitted",247.65,207.39,-40.26
+checker4_064_255,held out,"piecewise, from the weights",247.65,250.75,3.1
+white25,share of white,uniform,233.49,63.75,-169.74
+white25,share of white,current linear,233.49,234.87,1.38
+white25,share of white,previous reciprocal,233.49,231.82,-1.67
+white25,share of white,power transform,233.49,241.19,7.7
+white25,share of white,sRGB linear light,233.49,136.96,-96.53
+white25,share of white,"linear, refitted",233.49,161.57,-71.92
+white25,share of white,"power weighting, fitted",233.49,213.22,-20.27
+white25,share of white,"power transform, refitted",233.49,167.61,-65.88
+white25,share of white,"piecewise, from the weights",233.49,233.62,0.13
+white75,share of white,uniform,252.13,191.25,-60.88
+white75,share of white,current linear,252.13,252.59,0.46
+white75,share of white,previous reciprocal,252.13,252.2,0.07
+white75,share of white,power transform,252.13,252.07,-0.06
+white75,share of white,sRGB linear light,252.13,224.61,-27.52
+white75,share of white,"linear, refitted",252.13,239.61,-12.52
+white75,share of white,"power weighting, fitted",252.13,249.57,-2.56
+white75,share of white,"power transform, refitted",252.13,233.73,-18.4
+white75,share of white,"piecewise, from the weights",252.13,252.43,0.3
+disc_025,disc,uniform,236.0,75.61,-160.39
+disc_025,disc,current linear,236.0,238.81,2.81
+disc_025,disc,previous reciprocal,236.0,236.31,0.31
+disc_025,disc,power transform,236.0,242.85,6.85
+disc_025,disc,sRGB linear light,236.0,148.09,-87.91
+disc_025,disc,"linear, refitted",236.0,174.98,-61.02
+disc_025,disc,"power weighting, fitted",236.0,220.79,-15.21
+disc_025,disc,"power transform, refitted",236.0,176.5,-59.5
+disc_025,disc,"piecewise, from the weights",236.0,237.79,1.79
+disc_050,disc,uniform,181.0,19.06,-161.94
+disc_050,disc,current linear,181.0,188.38,7.38
+disc_050,disc,previous reciprocal,181.0,180.52,-0.48
+disc_050,disc,power transform,181.0,229.78,48.78
+disc_050,disc,sRGB linear light,181.0,77.27,-103.73
+disc_050,disc,"linear, refitted",181.0,75.31,-105.69
+disc_050,disc,"power weighting, fitted",181.0,141.0,-40.0
+disc_050,disc,"power transform, refitted",181.0,116.3,-64.7
+disc_050,disc,"piecewise, from the weights",181.0,185.09,4.09
+disc_075,disc,uniform,121.0,8.49,-112.51
+disc_075,disc,current linear,121.0,139.41,18.41
+disc_075,disc,previous reciprocal,121.0,129.62,8.62
+disc_075,disc,power transform,121.0,222.44,101.44
+disc_075,disc,sRGB linear light,121.0,51.17,-69.83
+disc_075,disc,"linear, refitted",121.0,38.67,-82.33
+disc_075,disc,"power weighting, fitted",121.0,88.07,-32.93
+disc_075,disc,"power transform, refitted",121.0,91.06,-29.94
+disc_075,disc,"piecewise, from the weights",121.0,135.25,14.25
+disc_100,disc,uniform,87.0,4.78,-82.22
+disc_100,disc,current linear,87.0,102.22,15.22
+disc_100,disc,previous reciprocal,87.0,92.94,5.94
+disc_100,disc,power transform,87.0,217.37,130.37
+disc_100,disc,sRGB linear light,87.0,37.3,-49.7
+disc_100,disc,"linear, refitted",87.0,23.01,-63.99
+disc_100,disc,"power weighting, fitted",87.0,57.74,-29.26
+disc_100,disc,"power transform, refitted",87.0,76.53,-10.47
+disc_100,disc,"piecewise, from the weights",87.0,98.23,11.23

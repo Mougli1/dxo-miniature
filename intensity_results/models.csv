@@ -1,0 +1,10 @@
+model,fitted_on,formula
+uniform,earlier work,w(t) = 1
+current linear,earlier work,w(t) = 1 + 34 t
+previous reciprocal,earlier work,w(t) = 30 / (30 - 29 t)
+power transform,earlier work,"f(t) = t^24.9, gamma set by the old 248"
+sRGB linear light,earlier work,f = sRGB decoding (baseline)
+"linear, refitted",black and gray checkerboards,w(t) = 1 + 4.19 t
+"power weighting, fitted",black and gray checkerboards,w(t) = 1 + 14.31 t^5.689
+"power transform, refitted",black and gray checkerboards,f(t) = t^3.30
+"piecewise, from the weights",black and gray checkerboards,straight lines between the measured weights
