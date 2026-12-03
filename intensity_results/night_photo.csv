@@ -1,0 +1,13 @@
+weights,blur,zone,mean_gap,mean_difference
+current linear,50,"top, blurred",5.53,4.01
+current linear,50,sharp band,0.54,0.05
+current linear,50,"bottom, blurred",5.63,-0.81
+current linear,100,"top, blurred",7.89,6.37
+current linear,100,sharp band,0.54,0.05
+current linear,100,"bottom, blurred",7.97,-1.74
+previous reciprocal,50,"top, blurred",1.87,1.41
+previous reciprocal,50,sharp band,0.54,0.05
+previous reciprocal,50,"bottom, blurred",1.72,0.36
+previous reciprocal,100,"top, blurred",2.71,2.32
+previous reciprocal,100,sharp band,0.54,0.05
+previous reciprocal,100,"bottom, blurred",2.1,0.72

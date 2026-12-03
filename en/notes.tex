@@ -342,4 +342,183 @@ Overall, the program gives back well where the blur is and what size it has: the
 
 There is also what we have not checked. The maximum radius of 77 pixels holds for 4000~×~3000 pixel images, and we do not know how it changes with the size of the image. We only compared the night photo: for the lake photo, we only have screenshots, no export, so nothing to compare pixel by pixel. And the program only handles the ``Circular'' shape.
 
+\FloatBarrier
+\needspace{10\baselineskip}
+\section*{Experimental characterization of intensity-dependent blur}
+
+\subsection*{Why look again at the way pixels are mixed}
+
+The validation points at the way light and dark pixels are mixed: the geometry of the blur is right, the rendering is too pale. Our weights were set with black and white only, so the straight line \mbox{weight(v) = 1 + 34 × v} between them is a guess. Two existing numbers already disagree a little: the checkerboard asks for a weight of white of about 35, the center of the disc at Blur 100 for about 27. We do not take this as proof that the weights are wrong, since the disc also depends on the radius, but it is a reason to measure the weights of the grays directly.
+
+We also want to test a second explanation, which the black and white images cannot tell apart from the first one.
+
+\begin{itemize}
+  \item \textbf{Weighted mean.} Each value t (from 0 for black to 1 for white) counts with a weight w(t): \mbox{m = sum of w(t) × t / sum of w(t)}. This is the model of the previous sections.
+  \item \textbf{Transformed mean.} The values are changed by a function f, averaged normally, and changed back: \mbox{m = f\textsuperscript{-1}(mean of f(t))}. A power \mbox{f(t) = t\textsuperscript{\(\gamma\)}} is the simplest case. Averaging in linear light, as the sRGB standard defines it, is another one: it turns half black, half white into 187.5, far from 248, so it cannot explain the checkerboard on its own. A power needs \mbox{\(\gamma \approx 25\)} to give 248.
+\end{itemize}
+
+The two explanations make different predictions as soon as there are grays. Take a checkerboard of black and of a gray v. With a power, the result is \mbox{m = v × 2\textsuperscript{-1/\(\gamma\)}}, the same fraction of v whatever the gray. With a weight that grows with the value, m is a smaller fraction of v for dark grays than for light ones.
+
+\subsection*{Test images and protocol}
+
+\texttt{code/generate\_intensity\_tests.py} makes the new test images, in the folder \texttt{intensity\_images/}. Like the others, they are 4000~×~3000 pixels, gray (the same value in red, green and blue), and saved as TIFF with the sRGB profile.
+
+\begin{itemize}
+  \item \textbf{Black and gray}: checkerboards of black and of a gray at 32, 64, 96, 128, 160, 192, 224 and 255. They are used to measure the weights, and the only images used to set the parameters of a model.
+  \item \textbf{Held out}: checkerboards of 64 and 192, of 128 and 255, and of 64 and 255. They are never used to set anything, only to check the predictions.
+  \item \textbf{The old checkerboard}: black and white with squares of 50 pixels, identical to \texttt{test\_images/\allowbreak checkerboard.tif}, to link with the earlier result.
+  \item \textbf{Share of white} (if time allows): 25\% and 75\% of white instead of half.
+\end{itemize}
+
+The squares are 4 pixels wide. At Blur 100, the blur disc then holds about 1,160 squares, and the share of the bright level inside it stays between 0.4997 and 0.5003 wherever the disc is. With the squares of 50 pixels, it covers only about 7 squares and the share goes from 0.466 to 0.534.
+
+Each image is processed in PhotoLab as before: preset ``6 -- No correction'', an export with the effect off, then an export with the effect on, both Blur sliders at 100, shape ``Circular'', lines at their default place. All exports are 16-bit TIFF files, and we read all 16 bits, without converting them to 8 bits. To make sure every image was processed with the same settings, we keep a copy of PhotoLab's settings file (the \texttt{.dop} file next to each image) at the time of each export, and the program checks it: preset, shape (\texttt{Circular\_medium}), Blur at 100, lines at 10, 30, 70 and 90\% of the height, no other correction switched on.
+
+We measure the value of the blurred checkerboard in two regions where the blur is at its strongest and the blur disc stays inside the image: rows 80 to 295 and rows 2705 to 2920 (counted from 0 at the top), columns 80 to 3920. We look at the top and the bottom separately, and again in smaller regions further from the lines and the borders, to check that the choice of region does not change the result. For the two levels of each checkerboard, we take the values found in the export without the effect, not the values we wrote in the file.
+
+\subsection*{From a measured value to a weight}
+
+In a checkerboard of two values a and b, each covers half of the blur disc. If they count with weights w(a) and w(b), the result is
+\[ \mbox{m = (a × w(a) + b × w(b)) / (w(a) + w(b))}, \quad\mbox{so}\quad \mbox{w(b) / w(a) = (m - a) / (b - m)}. \]
+With black for a, and the weight of black set to 1, this gives \mbox{w(b) = m / (b - m)}. When the share of b is p instead of one half, the same reasoning gives \mbox{w(b) / w(a) = (1 - p)(m - a) / (p (b - m))}. When m comes close to b, a small error on m changes the weight a lot: for black and white, a measurement of 247, 248 or 249 gives a weight of 31, 35 or 42. So we give every weight together with the weights obtained if m were half a level lower or higher.
+
+For the transformed mean, the same measurement means something else: if the weight computed this way is the same for every gray, a power explains the data better than a weight that grows with the value.
+
+\subsection*{Predictions made before the new exports}
+
+Before any new export, we wrote down what each model predicts (\texttt{code/\allowbreak analyze\_\allowbreak intensity\_\allowbreak tests.py predict}, table \texttt{intensity\_results/\allowbreak predictions.csv}). The models are the plain mean (uniform weights), the current straight line, the previous formula \mbox{30 / (30 - 29 × v)}, the power with \(\gamma = 24.9\) set on the old 248, and the sRGB linear light. The last rows are the existing disc exports, for which the share of white inside the blur disc is 0.30, 0.075, 0.033 and 0.019 at Blur 25, 50, 75 and 100.
+
+{\small
+\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\hline
+Image & uniform & current line & previous formula & power & sRGB & measured \\
+\hline
+Black and 64 & 32.0 & 57.9 & 36.4 & 62.2 & 44.4 & 27.4 \\
+Black and 128 & 64.0 & 121.3 & 84.5 & 124.5 & 92.4 & 76.0 \\
+Black and 192 & 96.0 & 185.0 & 150.9 & 186.7 & 140.3 & 148.2 \\
+Black and 255 & 127.5 & 247.9 & 246.8 & 248.0 & 187.5 & 247.5 \\
+\hline
+64 and 192 (held out) & 128.0 & 158.2 & 158.2 & 186.7 & 146.4 & 158.5 \\
+128 and 255 (held out) & 191.5 & 211.8 & 247.3 & 248.0 & 204.6 & 247.9 \\
+64 and 255 (held out) & 159.5 & 214.1 & 246.9 & 248.0 & 191.8 & 247.7 \\
+\hline
+25\% white & 63.8 & 234.9 & 231.8 & 241.2 & 137.0 & 233.5 \\
+75\% white & 191.2 & 252.6 & 252.2 & 252.1 & 224.6 & 252.1 \\
+\hline
+Disc, Blur 75, center & 8.5 & 139.4 & 129.6 & 222.4 & 51.2 & 121 \\
+Disc, Blur 100, center & 4.8 & 102.2 & 92.9 & 217.4 & 37.3 & 87 \\
+\hline
+\end{tabular}
+\end{center}
+}
+
+The black and gray checkerboards separate the current line from the previous formula (121 against 85 for black and 128), and the held-out images separate the weighted means from the power (158 against 187 for 64 and 192). The current line and the previous formula give the same 158.2 for 64 and 192, because the two weights are in the same ratio for these two grays: it is the other two held-out images that separate them.
+
+The existing disc exports can already be read against these predictions. A power predicts a center at 217 at Blur 100, and PhotoLab gives 87: a single power for all values does not fit this export, even though it fits the checkerboard. The previous formula is closer to the disc than the current line (93 against 102, for 87). These are comparisons with exports we already had, not new measurements, and the disc also depends on the radius at each slider value, which is not exactly proportional to the slider.
+
+The last column holds the values measured on the new exports, added after the predictions were written down.
+
+\FloatBarrier
+\needspace{10\baselineskip}
+\subsection*{Results}
+
+The numbers of this part come from \texttt{code/analyze\_intensity\_tests.py analyze} and \texttt{night}, and the tables of \texttt{intensity\_results/}. All 28 exports passed the check of their settings file, and all are 16-bit TIFF files.
+
+The measurements are clean. Without the effect, each export holds exactly the two levels of its image, within 0.09 of a level. With the effect, the sharp band moves by less than 0.1 of a level, and the three colors stay equal within 0.6. The top and the bottom of the image give the same value, and so do the smaller regions. Inside a region, the values spread by 0.01 to 0.09 of a level on the checkerboards with squares of 4 pixels, and by 0.2 with the squares of 50 pixels. Black and white gives 247.45 with the small squares and 247.44 with the large ones, in line with the 248 of the first test.
+
+The weights obtained from the checkerboards of black and gray, with the weight of black set to 1, are:
+
+{\small
+\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{lrrrrrrrr}
+\hline
+Gray & 32 & 64 & 96 & 128 & 160 & 192 & 224 & 255 \\
+Weight & 0.48 & 0.75 & 0.99 & 1.46 & 2.16 & 3.38 & 6.47 & 32.8 \\
+\hline
+\end{tabular}
+\end{center}
+}
+
+A shift of half a level in the measurement moves these weights by at most 7\%, except for white, where it moves it from 30.7 to 35.2. The weight grows slowly up to light grays, then very fast close to white (figure~\ref{fig:intensityweights}). This is far from the straight line, which gives 18 to a mid-gray where we measure 1.46, and close to the previous formula, which gives 1.94. The grays darker than 96 even weigh less than black.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_intensity_weights.png}
+  \caption{Weight of each gray, measured on the checkerboards of black and gray (black squares and circles, the two are on top of each other), with the weights of the models. The error bars show what half a level of error on the measurement would change. The vertical scale is logarithmic.}
+  \label{fig:intensityweights}
+\end{figure}
+
+We then compare what each model predicts with what PhotoLab gives. The table gives the mean gap, in levels from 0 to 255, for each group of images. Only the first column was used to set the fitted models.
+
+{\small
+\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{lrrrr}
+\hline
+Model & black and gray & held out & share of white & disc \\
+\hline
+Plain mean & 38.3 & 58.4 & 115.3 & 129.3 \\
+Current straight line, 1 + 34 × v & 29.8 & 23.3 & 0.9 & 11.0 \\
+Previous formula, 30 / (30 - 29 × v) & 5.6 & \textbf{0.6} & 0.9 & \textbf{3.8} \\
+Power, \(\gamma\) = 24.9 & 32.4 & 9.6 & 3.9 & 71.9 \\
+sRGB linear light & 21.1 & 37.1 & 62.0 & 77.8 \\
+Power weight, fitted: 1 + 14.3 × v\textsuperscript{5.69} & 4.4 & 4.7 & 11.4 & 29.4 \\
+Power, refitted: \(\gamma\) = 3.30 & 22.4 & 25.6 & 42.1 & 41.2 \\
+Straight lines between the measured weights & 0.0 & 5.0 & 0.2 & 7.8 \\
+\hline
+\end{tabular}
+\end{center}
+}
+
+On the held-out images, the previous formula is within 0.7 of a level of PhotoLab (158.2, 247.3 and 246.9, for 158.5, 247.9 and 247.7). The power is right for the two images that contain white, but gives 186.7 for 64 and 192, where PhotoLab gives 158.5. The models fitted on the new checkerboards do worse than the previous formula on the held-out images, although they follow the checkerboards of black and gray more closely.
+
+Last, the night photo, which played no part in any of these choices. We ran \texttt{code/miniature.py} on it twice, changing only the weights, and measured the mean gap with PhotoLab's exports as in the validation:
+
+{\small
+\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{lcccc}
+\hline
+ & \multicolumn{2}{c}{Blur 50} & \multicolumn{2}{c}{Blur 100} \\
+Weights & top & bottom & top & bottom \\
+\hline
+Current straight line & 5.5 & 5.6 & 7.9 & 8.0 \\
+Previous formula & 1.9 & 1.7 & 2.7 & 2.1 \\
+\hline
+\end{tabular}
+\end{center}
+}
+
+With the previous formula, the gap in the blurred zones is three to four times smaller. In the sharp band, where the program changes nothing, the gap is 0.5 with both: it comes from the export itself, not from the blur.
+
+\subsection*{Discussion}
+
+\textbf{Weighted or transformed mean.} The results support a weighted mean. A single power, which explains the black and white checkerboard, fails on the checkerboard of 64 and 192 and on the disc, and the sRGB linear light fails everywhere. The test images cannot exclude every possible transformation, only the ones we tried.
+
+\textbf{Which weights.} The straight line of the current program is not supported: it gives far too much weight to the grays, which is why its rendering is pale. The previous formula, 30 / (30 - 29 × v), set in November from the black and white checkerboard and the disc, predicts the held-out images within a level, the disc better than all the other models, and divides the gap on the night photo by three. Since its numbers were set before these exports, this is a fair test of it. We added it to \texttt{code/miniature.py} as an option (\texttt{weight\_previous}), and kept the straight line as the default.
+
+\textbf{What none of the models explains.} If every value had one weight, the ratio of the weights of two grays measured on their own checkerboard would equal the ratio of their weights measured against black. It does not (\texttt{intensity\_results/consistency.csv}):
+
+{\small
+\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{lccc}
+\hline
+w(b) / w(a) & on its own checkerboard & from the checkerboards with black & previous formula \\
+\hline
+64 and 192 & 2.82 & 4.53 & 2.78 \\
+128 and 255 & 16.9 & 22.4 & 15.4 \\
+64 and 255 & 25.0 & 43.9 & 22.7 \\
+\hline
+\end{tabular}
+\end{center}
+}
+
+Between two grays, the previous formula gives about the right ratio. It is next to black that the dark grays weigh less than the formula says, down to half the weight of black for the gray 32. This is also why the models fitted on the checkerboards with black predict the other images worse. We do not know where this comes from, and our images do not tell: black could be handled apart, or the weights could depend on something else than the value alone. So the weighted mean with one weight per value is a good approximation, but not the whole mechanism.
+
+\textbf{Limits.} We only tested gray images, at Blur 100, on 4000~×~3000 pixel images, with the default lines and the ``Circular'' shape. The colors, which the program processes one by one, are not tested by these images. The disc depends on the radius at each slider value, which is not exactly proportional to the slider. And a gap of 2 to 3 levels remains on the night photo. None of the models is DxO's algorithm: they are descriptions that reproduce its outputs more or less closely.
+
 \end{document}

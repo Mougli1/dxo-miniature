@@ -19,3 +19,9 @@ __pycache__/
 
 # Results of our program: code/miniature.py writes them again in about a minute
 our_exports/
+
+# Intensity experiment: the test images are made again in seconds by code/generate_intensity_tests.py,
+# and PhotoLab's 16-bit exports weigh 72 MB each. The copies of the settings files are kept.
+intensity_images/
+intensity_exports/
+!intensity_settings/**/*.dop
