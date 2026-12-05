@@ -1,4 +1,6 @@
-\documentclass[aspectratio=169, 11pt]{beamer}
+% "handout" shows every slide complete, on a single page: nothing appears step by step.
+% Remove this option to get the step-by-step display back.
+\documentclass[aspectratio=169, 11pt, handout]{beamer}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -6,7 +8,7 @@
 \usepackage[english]{babel}
 \usepackage{amsmath, amssymb}
 
-\graphicspath{{./}{logos/}}
+\graphicspath{{./}{logos/}{../figures/}}
 
 \usetheme{Madrid}
 \setbeamertemplate{navigation symbols}{}
@@ -93,27 +95,191 @@
 
 \subsection{Observation}
 
-\begin{frame}{Observation}
-  \TODO
+% The pictures are drawn by code/make_slide_figures.py, in slides/figures/.
+% Step by step (without the handout option), the points appear one by one: <2-> means "from step 2 on".
+% The picture on the left changes with them: <1-3> means "during steps 1 to 3".
+% On a single page (handout option), only the first picture of a slide is kept: "handout:0" hides the others.
+
+\begin{frame}[t]{Observation}
+  \framesubtitle{Photo 1: a landscape, to see what the effect does}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \includegraphics<1-3| handout:1>[width=\linewidth]{obs_lake_settings}%
+      \includegraphics<4-6| handout:0>[width=\linewidth]{obs_lake_zoom}%
+      \includegraphics<7-| handout:0>[width=\linewidth]{obs_lake_discs}%
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \small
+      \structure{\textbf{Settings tested}} (Blur top\,/\,bottom)\\
+      0/0, \ 51/51, \ 100/100, \ 100/0
+
+      \medskip
+      \uncover<2->{\structure{\textbf{We observe}}}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<2-> Blur above and below a \textbf{sharp band}
+        \item<3-> 100/0: each side has its own slider
+        \item<4-> The blur is \textbf{gradual}
+        \item<5-> 51 $\to$ 100: \textbf{stronger}, \textbf{at the same place}
+        \item<6-> It follows the \textbf{height}, not the subject
+      \end{itemize}
+
+      \medskip
+      \uncover<7->{\alert{\textbf{Limit: the shape of the blur}}}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<7-> Only clue: small \textbf{pale discs} on the lake
+        \item<8-> We need isolated points of light: photo 2
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{Observation}
+  \framesubtitle{Photo 2: a night view, to see the shape of the blur}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \includegraphics<1| handout:1>[width=\linewidth]{obs_night_settings}%
+      \includegraphics<2-4| handout:0>[width=\linewidth]{obs_night_lamp}%
+      \includegraphics<5-| handout:0>[width=\linewidth]{obs_night_strips}%
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \small
+      \structure{\textbf{Settings tested}} (one change at a time)\\
+      Blur 50, \ Blur 100, \ shape ``6 blades''
+
+      \medskip
+      \uncover<2->{\structure{\textbf{We observe}}}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<2-> A lamp, almost a point of light, turns into a \textbf{disc} with a sharp edge
+        \item<3-> $n$ blades give $n$ sides: with ``6 blades'', the disc becomes a \textbf{hexagon}
+        \item<4-> Blur 50 $\to$ 100: the spots get \textbf{bigger}
+        \item<5-> The spots \textbf{grow} as we move away from the sharp band, then stop growing
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \begin{frame}{Observation}
-  \TODO
+  \framesubtitle{What the two photos do not tell us}
+   How it does it? $\rightarrow$ Three questions are left:
+  \bigskip
+  \begin{enumerate}
+    \setlength{\itemsep}{0.9em}
+    \item<2-> What decides {how much blur} there is at a given place in the image?
+    \item<3-> How does this blur {grow} as we move away from the sharp band?
+    \item<4-> What exactly does a {point of light} turn into, and what does the Blur slider set?
+  \end{enumerate}
 \end{frame}
 
-\subsection{Hypothesis formulation}
+\subsection{Hypotheses and test images}
 
-\begin{frame}{Hypothesis formulation}
-  \TODO
+% One slide per question: what we observed, the hypothesis it suggests, and the test image that checks it.
+% On the left, the picture of the observation, and under it the picture of the test image.
+
+\begin{frame}[t]{Hypotheses and test images}
+  \framesubtitle{Question 1: what decides how much blur there is at a given place?}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \includegraphics[width=\linewidth]{hyp1_observed}\\[0.5mm]
+      \visible<3->{\includegraphics[width=\linewidth]{hyp1_test}}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \small
+      \structure{\textbf{Observed}} (photo 1)
+      \begin{itemize}
+        \item One branch: sharp in the band, then blurred
+      \end{itemize}
+
+      \medskip
+      \uncover<2->{\alert{\textbf{Hypothesis 1}}}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<2-> The amount of blur depends only on the \textbf{position} in the image, not on the subject
+      \end{itemize}
+
+      \medskip
+      \uncover<3->{\structure{\textbf{Test image: a checkerboard}}}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<3-> The same pattern in the band and outside it
+        \item<4-> Expected: same sharp band, same blurred zones
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-\begin{frame}{Hypothesis formulation}
-  \TODO
+\begin{frame}[t]{Hypotheses and test images}
+  \framesubtitle{Question 2: how does the blur grow away from the sharp band?}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \includegraphics[width=\linewidth]{hyp2_observed}\\[0.5mm]
+      \visible<3->{\includegraphics[width=\linewidth]{hyp2_test}}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \small
+      \structure{\textbf{Observed}} (photo 2)
+      \begin{itemize}
+        \item Spots grow away from the band, then stop
+      \end{itemize}
+
+      \medskip
+      \uncover<2->{\alert{\textbf{Hypothesis 2}} (DxO's help says the same)}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<2-> No blur between the two solid lines
+        \item<2-> It \textbf{grows} from the solid to the dashed line
+        \item<2-> Then it stays \textbf{constant} up to the edge
+      \end{itemize}
+
+      \medskip
+      \uncover<3->{\structure{\textbf{Test image: a column of white discs}}}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<3-> 15 identical discs, one on each line
+        \item<4-> Expected: intact in the band, then bigger and bigger spots, then all the same
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-\subsection{Test images and results}
+\begin{frame}[t]{Hypotheses and test images}
+  \framesubtitle{Question 3: what does a point of light turn into?}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \includegraphics[width=\linewidth]{hyp3_observed}\\[0.5mm]
+      \visible<3->{\includegraphics[width=\linewidth]{hyp3_test}}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \small
+      \structure{\textbf{Observed}} (photo 2)
+      \begin{itemize}
+        \item A lamp turns into a disc, smaller at Blur 50
+      \end{itemize}
 
-\begin{frame}{Test images and results}
+      \medskip
+      \uncover<2->{\alert{\textbf{Hypothesis 3}}}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<2-> Each point is spread into a \textbf{disc}
+        \item<2-> Its radius $r$ is \textbf{proportional} to the Blur slider: $2\,r_{50} = r_{100}$
+      \end{itemize}
+
+      \medskip
+      \uncover<3->{\structure{\textbf{Test image: a single white disc}}}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<3-> Alone on black, where the blur is strongest
+        \item<4-> Expected: a disc with a sharp edge, half as big at Blur 50 as at Blur 100
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Test results}
+
+\begin{frame}{Test results}
   \TODO
 \end{frame}
 
