@@ -1,5 +1,4 @@
-% "handout" shows every slide complete, on a single page: nothing appears step by step.
-% Remove this option to get the step-by-step display back.
+
 \documentclass[aspectratio=169, 11pt, handout]{beamer}
 
 \usepackage[utf8]{inputenc}
@@ -7,6 +6,7 @@
 \usepackage{lmodern}
 \usepackage[english]{babel}
 \usepackage{amsmath, amssymb}
+\usepackage{fontawesome5}  
 
 \graphicspath{{./}{logos/}{../figures/}}
 
@@ -56,18 +56,16 @@
 
 \newcommand{\TODO}{\begin{center}\Large\alert{TO DO}\end{center}}
 
+% One line of pseudo-code: \code{n}{text}, where n is how many steps the line is indented. \codegap leaves a blank line.
+\newcommand{\code}[2]{\leavevmode\hspace*{#1\dimexpr 1.5em\relax}#2\par}
+\newcommand{\codegap}{\vspace{0.5em}}
+
 \title{Miniature Effect -- DxO}
 \subtitle{Machine Intelligence of Image}
 \author{Mouloud Merbouche \and Anh Tuan Le}
 \institute[]{Master MVA - ENS Paris-Saclay}
 \date{\today}
 \titlegraphic{\includegraphics[width=5cm]{logo-ens-paris-saclay-ups}}
-
-\AtBeginSection[]{%
-  \begin{frame}{Outline}
-    \tableofcontents[currentsection]
-  \end{frame}
-}
 
 \begin{document}
 
@@ -97,40 +95,32 @@
 
 % The pictures are drawn by code/make_slide_figures.py, in slides/figures/.
 % Step by step (without the handout option), the points appear one by one: <2-> means "from step 2 on".
-% The picture on the left changes with them: <1-3> means "during steps 1 to 3".
-% On a single page (handout option), only the first picture of a slide is kept: "handout:0" hides the others.
+% The picture on the left changes with them: <1-2> means "during steps 1 and 2".
+% On a single page (handout option), only one picture of a slide is kept: "handout:0" hides the others.
 
 \begin{frame}[t]{Observation}
   \framesubtitle{Photo 1: a landscape, to see what the effect does}
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.46\textwidth}
-      \includegraphics<1-3| handout:1>[width=\linewidth]{obs_lake_settings}%
-      \includegraphics<4-6| handout:0>[width=\linewidth]{obs_lake_zoom}%
-      \includegraphics<7-| handout:0>[width=\linewidth]{obs_lake_discs}%
+      \includegraphics<1-2| handout:1>[width=\linewidth]{obs_lake_settings}%
+      \includegraphics<3-| handout:0>[width=\linewidth]{obs_lake_zoom}%
     \end{column}
     \begin{column}{0.51\textwidth}
       \small
-      \structure{\textbf{Settings tested}} (Blur top\,/\,bottom)\\
+      \structure{{Settings tested}} (Blur top\,/\,bottom)\\
       0/0, \ 51/51, \ 100/100, \ 100/0
 
       \medskip
-      \uncover<2->{\structure{\textbf{We observe}}}
+      \uncover<2->{\structure{{We observe}}}
       \begin{itemize}
         \setlength{\itemsep}{1pt}
-        \item<2-> Blur above and below a \textbf{sharp band}
-        \item<3-> 100/0: each side has its own slider
-        \item<4-> The blur is \textbf{gradual}
-        \item<5-> 51 $\to$ 100: \textbf{stronger}, \textbf{at the same place}
-        \item<6-> It follows the \textbf{height}, not the subject
+        \item<2-> Blur above and below a {sharp band}, and each side has its own slider
+        \item<3-> The blur is {gradual}, and stronger at 100 than at 51
+        \item<4-> It follows the {height} in the image, not the subject
       \end{itemize}
 
       \medskip
-      \uncover<7->{\alert{\textbf{Limit: the shape of the blur}}}
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item<7-> Only clue: small \textbf{pale discs} on the lake
-        \item<8-> We need isolated points of light: photo 2
-      \end{itemize}
+      \uncover<5->{\alert{{Limit:}} we cannot see the {shape} of the blur. We need points of light: photo 2}
     \end{column}
   \end{columns}
 \end{frame}
@@ -140,165 +130,294 @@
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.46\textwidth}
       \includegraphics<1| handout:1>[width=\linewidth]{obs_night_settings}%
-      \includegraphics<2-4| handout:0>[width=\linewidth]{obs_night_lamp}%
-      \includegraphics<5-| handout:0>[width=\linewidth]{obs_night_strips}%
+      \includegraphics<2-3| handout:0>[width=\linewidth]{obs_night_lamp}%
+      \includegraphics<4-| handout:0>[width=\linewidth]{obs_night_strips}%
     \end{column}
     \begin{column}{0.51\textwidth}
       \small
-      \structure{\textbf{Settings tested}} (one change at a time)\\
+      \structure{{Settings tested}} (one change at a time)\\
       Blur 50, \ Blur 100, \ shape ``6 blades''
 
       \medskip
-      \uncover<2->{\structure{\textbf{We observe}}}
+      \uncover<2->{\structure{{We observe}}}
       \begin{itemize}
         \setlength{\itemsep}{1pt}
-        \item<2-> A lamp, almost a point of light, turns into a \textbf{disc} with a sharp edge
-        \item<3-> $n$ blades give $n$ sides: with ``6 blades'', the disc becomes a \textbf{hexagon}
-        \item<4-> Blur 50 $\to$ 100: the spots get \textbf{bigger}
-        \item<5-> The spots \textbf{grow} as we move away from the sharp band, then stop growing
+        \item<2-> A lamp turns into a {disc} with a sharp edge, or a {hexagon} with ``6 blades''
+        \item<3-> Blur 50 $\to$ 100: the spots get {bigger}
+        \item<4-> The spots {grow} as we move away from the sharp band, then stop growing
       \end{itemize}
+
+      \medskip
+      \uncover<5->{\alert{{How does PhotoLab do it?}} The two photos leave three questions open}
     \end{column}
   \end{columns}
-\end{frame}
-
-\begin{frame}{Observation}
-  \framesubtitle{What the two photos do not tell us}
-   How it does it? $\rightarrow$ Three questions are left:
-  \bigskip
-  \begin{enumerate}
-    \setlength{\itemsep}{0.9em}
-    \item<2-> What decides {how much blur} there is at a given place in the image?
-    \item<3-> How does this blur {grow} as we move away from the sharp band?
-    \item<4-> What exactly does a {point of light} turn into, and what does the Blur slider set?
-  \end{enumerate}
 \end{frame}
 
 \subsection{Hypotheses and test images}
 
-% One slide per question: what we observed, the hypothesis it suggests, and the test image that checks it.
-% On the left, the picture of the observation, and under it the picture of the test image.
+% One column per question: the hypothesis that the photos suggest, and under it the test image that checks it.
+% The three hypotheses take the same height, so that the three test images are side by side.
 
 \begin{frame}[t]{Hypotheses and test images}
-  \framesubtitle{Question 1: what decides how much blur there is at a given place?}
+  \framesubtitle{Three open questions: for each one, a hypothesis and a test image}
   \begin{columns}[T, onlytextwidth]
-    \begin{column}{0.46\textwidth}
-      \includegraphics[width=\linewidth]{hyp1_observed}\\[0.5mm]
-      \visible<3->{\includegraphics[width=\linewidth]{hyp1_test}}
-    \end{column}
-    \begin{column}{0.51\textwidth}
+    \begin{column}{0.315\textwidth}
       \small
-      \structure{\textbf{Observed}} (photo 1)
-      \begin{itemize}
-        \item One branch: sharp in the band, then blurred
-      \end{itemize}
+      \begin{minipage}[t][2.75cm][t]{\linewidth}
+        \raggedright\structure{{1.\ Where is the blur?}}
 
-      \medskip
-      \uncover<2->{\alert{\textbf{Hypothesis 1}}}
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item<2-> The amount of blur depends only on the \textbf{position} in the image, not on the subject
-      \end{itemize}
+        \smallskip
+        \alert{{Hypothesis 1}}\\
+        The amount of blur depends only on the {position} in the image, not on the subject
+      \end{minipage}
 
-      \medskip
-      \uncover<3->{\structure{\textbf{Test image: a checkerboard}}}
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item<3-> The same pattern in the band and outside it
-        \item<4-> Expected: same sharp band, same blurred zones
-      \end{itemize}
+      \structure{{Test: a checkerboard}}\\[1mm]
+      \includegraphics[width=\linewidth]{hyp1_test}
     \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}[t]{Hypotheses and test images}
-  \framesubtitle{Question 2: how does the blur grow away from the sharp band?}
-  \begin{columns}[T, onlytextwidth]
-    \begin{column}{0.46\textwidth}
-      \includegraphics[width=\linewidth]{hyp2_observed}\\[0.5mm]
-      \visible<3->{\includegraphics[width=\linewidth]{hyp2_test}}
-    \end{column}
-    \begin{column}{0.51\textwidth}
+    \begin{column}{0.315\textwidth}
       \small
-      \structure{\textbf{Observed}} (photo 2)
-      \begin{itemize}
-        \item Spots grow away from the band, then stop
-      \end{itemize}
+      \uncover<2->{%
+        \begin{minipage}[t][2.75cm][t]{\linewidth}
+          \raggedright\structure{{2.\ How does it grow?}}
 
-      \medskip
-      \uncover<2->{\alert{\textbf{Hypothesis 2}} (DxO's help says the same)}
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item<2-> No blur between the two solid lines
-        \item<2-> It \textbf{grows} from the solid to the dashed line
-        \item<2-> Then it stays \textbf{constant} up to the edge
-      \end{itemize}
+          \smallskip
+          \alert{{Hypothesis 2}}\\
+          No blur between the solid lines. It {grows} up to the dashed line, then stays {constant}
+        \end{minipage}
 
-      \medskip
-      \uncover<3->{\structure{\textbf{Test image: a column of white discs}}}
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item<3-> 15 identical discs, one on each line
-        \item<4-> Expected: intact in the band, then bigger and bigger spots, then all the same
-      \end{itemize}
+        \structure{{Test: a column of discs}}\\[1mm]
+        \includegraphics[width=\linewidth]{hyp2_test}}
     \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}[t]{Hypotheses and test images}
-  \framesubtitle{Question 3: what does a point of light turn into?}
-  \begin{columns}[T, onlytextwidth]
-    \begin{column}{0.46\textwidth}
-      \includegraphics[width=\linewidth]{hyp3_observed}\\[0.5mm]
-      \visible<3->{\includegraphics[width=\linewidth]{hyp3_test}}
-    \end{column}
-    \begin{column}{0.51\textwidth}
+    \begin{column}{0.315\textwidth}
       \small
-      \structure{\textbf{Observed}} (photo 2)
-      \begin{itemize}
-        \item A lamp turns into a disc, smaller at Blur 50
-      \end{itemize}
+      \uncover<3->{%
+        \begin{minipage}[t][2.75cm][t]{\linewidth}
+          \raggedright\structure{{3.\ What about a point?}}
 
-      \medskip
-      \uncover<2->{\alert{\textbf{Hypothesis 3}}}
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item<2-> Each point is spread into a \textbf{disc}
-        \item<2-> Its radius $r$ is \textbf{proportional} to the Blur slider: $2\,r_{50} = r_{100}$
-      \end{itemize}
+          \smallskip
+          \alert{{Hypothesis 3}}\\
+          A {disc}, with a radius {proportional} to the Blur slider
+        \end{minipage}
 
-      \medskip
-      \uncover<3->{\structure{\textbf{Test image: a single white disc}}}
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item<3-> Alone on black, where the blur is strongest
-        \item<4-> Expected: a disc with a sharp edge, half as big at Blur 50 as at Blur 100
-      \end{itemize}
+        \structure{{Test: a single disc}}\\[1mm]
+        \includegraphics[width=\linewidth]{hyp3_test}}
     \end{column}
   \end{columns}
 \end{frame}
 
 \subsection{Test results}
 
-\begin{frame}{Test results}
-  \TODO
+% One slide per hypothesis: the result, then whether it holds.
+% The pictures show PhotoLab's exports of the test images. The numbers are those of code/read_test_exports.py.
+
+\begin{frame}[t]{Test results}
+  \framesubtitle{Hypothesis 1, the checkerboard: does only the position count?}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \includegraphics[width=\linewidth]{res1_checker}\\[0.5mm]
+      \visible<4->{\includegraphics[width=\linewidth]{res1_white}}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \small
+      \structure{{Result}} (Blur 100)
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item Between the two solid lines: {not a single pixel} has changed
+        \item<2-> Above and below: blurred, the same way across the full width
+      \end{itemize}
+
+      \smallskip
+      \uncover<3->{\alert{{\faCheck\ Hypothesis 1 holds:}} the amount of blur depends on the {height} in the image}
+
+      \medskip
+      \begin{alertblock}<4->{\faExclamationTriangle\ \ Remark}
+        When blurred, the pixels tend to become {white}.\\
+        Top of the checkerboard: {248 out of 255}, with as much black as white.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{Test results}
+  \framesubtitle{Hypothesis 2, the column: where does the blur grow?}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \includegraphics[width=\linewidth]{res2_column}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \small
+      \structure{{Result}} (Blur 100, widths in pixels)
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item Width of a spot: on its center row, the pixels brighter than {half} the brightest one
+        \item<2-> In the sharp band: the discs are intact (21)
+        \item<3-> From the solid line to the dashed line, the spots grow: {64, 107, 155}. Beyond: still {155}
+        \item<4-> Check, with the dashed line moved up to the edge: the spots grow up to the top
+      \end{itemize}
+
+      \medskip
+      \uncover<5->{\alert{{\faCheck\ Hypothesis 2 holds:}} the blur grows from the solid line to the dashed line, then no longer changes}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{Test results}
+  \framesubtitle{Hypothesis 3, the disc: what does the Blur slider set?}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \includegraphics[width=\linewidth]{res3_disc}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \small
+      \structure{{Result}} (Blur 25, 50, 75 and 100)
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item Still a {disc}, with a sharp edge
+        \item<2-> {+25 on the slider $\approx$ +33 pixels} in width
+        \item<3-> From Blur 50 to Blur 100: 85 to 155 pixels, a bit less than double
+      \end{itemize}
+
+      \medskip
+      \uncover<4->{\alert{{\faCheck\ Hypothesis 3 holds}} for the {shape}, and roughly for the {size}}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \subsection{Algorithm}
 
-\begin{frame}{Algorithm}
-  \TODO
+% Three slides: question 1 (the radius), question 2 (the mix), then the final algorithm.
+
+\begin{frame}[t]{Algorithm}
+  \framesubtitle{Question 1: how far do we fetch the neighbors? The radius $R$}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \includegraphics<1| handout:0>[width=\linewidth]{alg_neighbors}%
+      \includegraphics<2-3| handout:1>[width=\linewidth]{alg_strength}%
+      \includegraphics<4-| handout:0>[width=\linewidth]{alg_rmax}%
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \small
+      \structure{{Blurring:}} each pixel becomes a {mix of its neighbors}, up to a distance $R$
+
+      \medskip
+      \uncover<2->{\structure{{The radius at height $y$:}} \ $R = R_{\max} \times \dfrac{\text{slider}}{100} \times f(y)$}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<2-> $f(y)$, the {blur strength}: 0 in the sharp band, 0 to 1 between the solid and the dashed line, 1 beyond
+        \item<3-> $\text{slider}/100$: proportional to the Blur slider
+        \item<4-> $R_{\max}$: at Blur 100, the disc goes from 21 to {175 pixels}, one radius more on each side
+      \end{itemize}
+
+      \smallskip
+      \uncover<5->{\alert{$175 = 21 + 2\,R_{\max}$, \ so \ $R_{\max} = 77$ {pixels}}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{Algorithm}
+  \framesubtitle{Question 2: how do we mix the neighbors? A weighted average}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \includegraphics[width=\linewidth]{alg_average}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \small
+      \structure{{The simplest mix: an average}} of the neighbors
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item Half black, half white: about 128. PhotoLab: {248}
+      \end{itemize}
+
+      \medskip
+      \uncover<2->{\alert{{Fix: a weighted average}}}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<2-> Each neighbor has a {weight}: 1 for black, $P$ for white
+        \item<3-> Checkerboard: $255 \times \dfrac{P}{P + 1} = 248$, so \alert{$P \approx 35$}
+      \end{itemize}
+
+      \medskip
+      \uncover<4->{\structure{{Between black and white}} ($v$ from 0 to 1)}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<4-> The simplest formula from 1 to 35, a straight line: \alert{$\text{weight}(v) = 1 + 34\,v$}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{Algorithm}
+  \framesubtitle{The final algorithm: the radius of question 1, the weighted average of question 2}
+  \begin{block}{Miniature effect, ``Circular'' shape}
+    \ttfamily\footnotesize
+    \code{0}{inputs: image, with values from 0 (black) to 1 (white) in red, green and blue}
+    \code{0}{\phantom{inputs: }slider\_top and slider\_bottom, from 0 to 100; \ the four lines $y_1 < y_2 < y_3 < y_4$}
+    \codegap
+    \code{0}{for each row of pixels, at height $y$:}
+    \code{1}{\makebox[8.5em][l]{if $y < y_2$:}strength $\leftarrow$ min(1, ($y_2 - y$) / ($y_2 - y_1$)), \ slider $\leftarrow$ slider\_top}
+    \code{1}{\makebox[8.5em][l]{else if $y > y_3$:}strength $\leftarrow$ min(1, ($y - y_3$) / ($y_4 - y_3$)), \ slider $\leftarrow$ slider\_bottom}
+    \code{1}{\makebox[8.5em][l]{else:}strength $\leftarrow$ 0}
+    \code{1}{$R$ $\leftarrow$ 77 $\times$ (slider / 100) $\times$ strength}
+    \codegap
+    \code{1}{for each pixel of this row, and for red, green and blue:}
+    \code{2}{if $R$ = 0: output $\leftarrow$ the original pixel}
+    \code{2}{else: $D$ $\leftarrow$ the pixels within $R$ of this pixel}
+    \code{2}{\phantom{else: }output $\leftarrow$ sum over $D$ of weight($v$) $\times$ $v$ \ / \ sum over $D$ of weight($v$)}
+    \codegap
+    \code{0}{with weight($v$) = 1 + 34 $\times$ $v$}
+  \end{block}
 \end{frame}
 
 \subsection{Results}
 
-\begin{frame}{Results}
-  \TODO
+% The night photo through code/miniature.py, next to PhotoLab's export. The numbers are those of
+% code/compare_with_photolab.py, at Blur 100.
+
+\begin{frame}[t]{Results}
+  \framesubtitle{Validation on the night photo, which was not used to set the algorithm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \includegraphics[width=\linewidth]{val_night}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \small
+      \structure{{Our program against PhotoLab}} (Blur 100)
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item {Same}: where the blur is, the size of the spots, how they grow
+        \item<2-> {Different}: our result is {paler}, and the lamps stand out less
+      \end{itemize}
+
+      \medskip
+      \uncover<3->{\structure{{Mean gap between two images}} (0 to 255)}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<3-> Before and after PhotoLab's effect: 16 to 26
+        \item<4-> Our result and PhotoLab's: {8}
+      \end{itemize}
+
+      \medskip
+      \uncover<5->{\alert{{The sizes are right, so the radius is right:}} it is the mix that we have to improve}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \section{Conclusion}
 
 \begin{frame}{Conclusion}
-  \TODO
+  \structure{How the effect is implemented, as far as we can reproduce it}
+  \begin{itemize}
+    \item A disc blur, whose radius depends on the height in the image and on the Blur slider
+    \item<2-> A weighted average: the brighter a pixel, the more it counts
+    \item<3-> On the night photo: the spots have the right place and the right size, but our result is paler, 8 levels away from PhotoLab's at Blur 100
+  \end{itemize}
+
+  \medskip
+  \uncover<4->{\structure{Limits}}
+  \begin{itemize}
+    \item<4-> One image size (4000 $\times$ 3000 pixels), one photo, and the ``Circular'' shape only
+    \item<5-> Two choices that our test images could not set: the weights between black and white, and the separate processing of red, green and blue
+  \end{itemize}
 \end{frame}
 
 \begin{frame}
