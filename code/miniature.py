@@ -1,12 +1,4 @@
-"""Our version of PhotoLab's Miniature Effect: the pseudo-code of the notes, in Python.
 
-    python code/miniature.py
-
-Applies it to the test images and to the night photo, with the same settings as the PhotoLab exports,
-and stores the results under the same names, as PNG files, in the folder our_exports/. It takes about a minute.
-
-Only the "Circular" shape is handled, and the maximum radius was measured on 4000 x 3000 images.
-"""
 from pathlib import Path
 
 import numpy as np
@@ -20,10 +12,6 @@ LINES = (300, 900, 2100, 2700)               # default heights of the four lines
 
 
 def weight(v):
-    """How much a value v counts in the average: 1 for black (v = 0), 35 for white (v = 1), a straight line in between.
-
-    35 is the weight of white that turns our checkerboard, half black and half white, into the 248 of PhotoLab's export.
-    """
     return 1 + 34 * v
 
 
@@ -33,13 +21,6 @@ def running_sums(values):
 
 
 def miniature(image, slider_top, slider_bottom, y1, y2, y3, y4):
-    """Apply the effect to an image and return the result.
-
-    image                      height x width x 3 values (red, green, blue), each from 0 (black) to 1 (white)
-    slider_top, slider_bottom  the two Blur sliders, from 0 to 100
-    y1 < y2 < y3 < y4          heights of the four lines of the tool, in pixels from the top:
-                               dashed, solid, solid, dashed
-    """
     height, width, _ = image.shape
 
     # The neighbours of a pixel form a disc D. On each row that crosses D, they are the pixels from
@@ -76,7 +57,6 @@ def miniature(image, slider_top, slider_bottom, y1, y2, y3, y4):
 
 
 def apply(source, name, slider):
-    """Read an image, apply the effect with both sliders at the same value, save the result in our_exports/."""
     image = np.asarray(Image.open(ROOT / source).convert("RGB")) / 255
     result = miniature(image, slider, slider, *LINES)
     OUT.mkdir(exist_ok=True)
