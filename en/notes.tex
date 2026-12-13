@@ -521,4 +521,161 @@ Between two grays, the previous formula gives about the right ratio. It is next 
 
 \textbf{Limits.} We only tested gray images, at Blur 100, on 4000~×~3000 pixel images, with the default lines and the ``Circular'' shape. The colors, which the program processes one by one, are not tested by these images. The disc depends on the radius at each slider value, which is not exactly proportional to the slider. And a gap of 2 to 3 levels remains on the night photo. None of the models is DxO's algorithm: they are descriptions that reproduce its outputs more or less closely.
 
+\FloatBarrier
+\needspace{10\baselineskip}
+\section*{The colors: one weight per color or one per pixel}
+
+\subsection*{Why look at the colors}
+
+The gray test images have the same value in red, green and blue, so they cannot tell how PhotoLab treats colors. Our program gives each color of a pixel its own weight: a yellow lamp, bright in red and green but dark in blue, spreads a lot in red and green and almost not in blue. A lens does not work like this. The light of the lamp spreads in the same disc whatever its color, so it is natural to try a single weight per pixel, taken from its brightness and used for its three colors.
+
+While we were at it, we also tried the weights measured on the checkerboards of black and gray, joined by straight lines, which follow those checkerboards exactly.
+
+\subsection*{Protocol}
+
+We ran the program on the night photo with six ways of weighting, everything else unchanged (\texttt{code/night\_more\_weights.py}, table \texttt{intensity\_results/\allowbreak night\_photo\_more.csv}). The brightness of a pixel is either its luminance, \mbox{0.2126 × red + 0.7152 × green + 0.0722 × blue}, or its brightest color. None of these weights was set on the night photo, so it remains a fair test. The gap is measured as in the validation, with PhotoLab's exports N01 and N02. On gray images, a shared weight and a weight per color give exactly the same result, which is why only a color photo can separate them.
+
+\subsection*{Results}
+
+{\small
+\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{lcccc}
+\hline
+ & \multicolumn{2}{c}{Blur 50} & \multicolumn{2}{c}{Blur 100} \\
+Weights & top & bottom & top & bottom \\
+\hline
+Straight line, per color & 5.5 & 5.6 & 7.9 & 8.0 \\
+Previous formula, per color & \textbf{1.9} & \textbf{1.7} & \textbf{2.7} & \textbf{2.1} \\
+Previous formula, shared, from the luminance & 2.3 & 2.6 & 3.1 & 3.5 \\
+Previous formula, shared, from the brightest color & 3.8 & 3.8 & 6.2 & 5.5 \\
+Measured weights, per color & 4.3 & 5.8 & 6.9 & 9.7 \\
+Measured weights, shared, from the luminance & 3.7 & 5.2 & 5.5 & 8.7 \\
+\hline
+\end{tabular}
+\end{center}
+}
+
+The previous formula, one weight per color, stays the closest to PhotoLab. The measured weights do worse, in line with the held-out checkerboards of the previous section: they follow the checkerboards with black, but not the other images.
+
+The shared weight from the luminance is more interesting than its gap suggests. Looking at the signed difference (our result minus PhotoLab's) color by color, at Blur 100:
+
+{\small
+\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{lcccccc}
+\hline
+ & \multicolumn{3}{c}{top} & \multicolumn{3}{c}{bottom} \\
+Previous formula & red & green & blue & red & green & blue \\
+\hline
+per color & +4.0 & +1.5 & +1.4 & +1.9 & +0.1 & +0.2 \\
+shared, from the luminance & -2.8 & +1.7 & +2.5 & -5.0 & +0.6 & +2.2 \\
+\hline
+\end{tabular}
+\end{center}
+}
+
+With one weight per color, the red is too strong: the orange lamps spread too much in red. With a weight shared from the luminance, the red becomes too weak and the blue too strong. On average over the three colors, the shared weight is almost exactly right in brightness (+0.5 at the top, -0.7 at the bottom, against +2.3 and +0.7 per color), but the colors are off.
+
+\subsection*{Discussion}
+
+PhotoLab seems to sit between the two: its colors spread neither completely independently nor with one common weight. We did not look for the point in between, because the only color image we have with its exports is the night photo, and setting a parameter on it would take away our only fair test. So the processing of the colors remains open, and the previous formula, one weight per color, stays the best we have.
+
+\FloatBarrier
+\needspace{10\baselineskip}
+\section*{Beyond our test images: image size, shapes and another photo}
+
+\subsection*{Why}
+
+Everything so far was set and checked on 4000~×~3000 pixel images, on one photo, and with the ``Circular'' shape. We do not know whether the radius of 77 pixels holds at another size, whether the algorithm handles the other shapes of PhotoLab, or whether its results hold on a photo it has never seen. For these three questions we made new exports.
+
+\subsection*{New exports}
+
+All are processed as before: preset ``6 -- No correction'', lines at their default place (10, 30, 70 and 90\% of the height, ``symmetrical position'' on), the same Blur above and below, and an export with the effect off for every image used as an input. All are 16-bit TIFF files. The settings files confirm the preset and the lines.
+
+\begin{itemize}
+  \item \textbf{Image size}: the disc test image and the night photo, both reduced to 2000~×~1500 pixels. The disc keeps its 21 pixels, so only the size of the image changes. Exported at Blur 100, with ``Circular soft'', and for the disc also with ``Circular medium''.
+  \item \textbf{Shapes}: the disc test image at 4000~×~3000, Blur 100, with ``6 blades'' and with ``9 blades''.
+  \item \textbf{Another photo}: a photo of houses at dusk, with lit windows, 5712~×~3213 pixels, a wider format than our 4:3 images, at Blur 100 with ``Circular soft''.
+\end{itemize}
+
+The code is \texttt{code/going\_further.py}. With a disc and a radius of 77, it gives exactly the same result as \texttt{code/miniature.py}, which we checked pixel by pixel. It adds a radius to choose, and a regular polygon instead of the disc, with its number of sides, its size and its rotation.
+
+\subsection*{Image size}
+
+On the reduced disc, PhotoLab's spot is 85 pixels wide, against 155 at full size. If the radius stayed at 77 pixels, the spot would stay at 155: the radius depends on the size of the image. To find it, we ran our program on the reduced disc with several radii:
+
+{\small
+\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\hline
+Radius & 36 & 38.5 & 40 & 42 & 44 & 46 \\
+Width of the spot & 81 & \textbf{85} & 89 & 91 & 95 & 99 \\
+\hline
+\end{tabular}
+\end{center}
+}
+
+A radius of 38.5, half of 77, gives exactly the 85 pixels of PhotoLab, and the smallest gap with its export. ``Circular soft'' and ``Circular medium'' give the same width. So, for an image half as large, the radius is half as large.
+
+On the reduced night photo, with a radius of 38.5, the gap to PhotoLab is 2.3 at the top and 2.1 at the bottom with the previous formula, and 7.6 and 7.7 with the straight line: the same as at full size. In the sharp band, it is now 0.0 instead of 0.5, since the 16-bit TIFF exports have no JPEG compression.
+
+This does not yet say which dimension the radius follows, since the reduced images keep the 4:3 format. The other photo, wider, separates the possible rules:
+
+{\small
+\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{lccc}
+\hline
+Radius proportional to & radius on the other photo & top & bottom \\
+\hline
+the height, 77 × height / 3000 & 82.5 & 1.2 & 2.4 \\
+the diagonal, 77 × diagonal / 5000 & 100.9 & 0.5 & 1.4 \\
+the width, 77 × width / 4000 & 110.0 & \textbf{0.3} & \textbf{1.2} \\
+\hline
+\end{tabular}
+\end{center}
+}
+
+The width gives the smallest gap. We have to be careful here: the rule was chosen on this photo, so the photo does not confirm it independently. A second photo in another format would be needed for that.
+
+\subsection*{Shapes}
+
+On the disc test image, the ``6 blades'' spot is a regular hexagon with a corner pointing up, and the ``9 blades'' spot a regular polygon with nine sides and a corner pointing down. We gave the program these polygons and set their size, and for the nine sides their rotation, on these two exports. To compare the shapes whatever their brightness, we compare the outlines: the pixels above half of the brightest value of each spot, and the share of these pixels the two spots have in common (the overlap).
+
+{\small
+\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{lcc}
+\hline
+ & 6 blades & 9 blades \\
+\hline
+Our disc, as before & 0.934 & 0.932 \\
+Polygon, corners at 1.10 × radius, corner up & \textbf{0.986} & \\
+Polygon, corners at 1.04 × radius, corner down, 4 pixels lower & & \textbf{0.978} \\
+\hline
+\end{tabular}
+\end{center}
+}
+
+The nine-sided spot of PhotoLab is not centered on the disc: it sits 4 pixels lower. Without this shift, the overlap stays at 0.935. We only measured it at the radius of 77, and assumed it grows with the radius.
+
+We then checked the polygons on the three exports of the night photo with these shapes, which were not used to set them. The gap barely moves: from 1.9 and 1.8 with the disc to 1.9 and 1.7 with the hexagon at Blur 50, from 2.9 and 2.2 to 2.8 and 2.1 at Blur 100, and 2.0 and 1.9 with or without the nine sides at Blur 50. The shape only changes the edges of the spots, a small part of the pixels, while most of the remaining gap comes from the way the colors are mixed.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{../slides/figures/further_sizes_shapes.jpg}
+  \caption{Top: the spot of the disc test image with ``6 blades'' and ``9 blades'', PhotoLab's export and our program with the polygons. Bottom: the other photo at Blur 100, PhotoLab's export and our program with the radius set by the width and the previous formula (part of the image).}
+  \label{fig:further}
+\end{figure}
+
+\subsection*{Another photo}
+
+With the radius set by the width, the other photo gives a gap of 0.3 at the top and 1.2 at the bottom with the previous formula, and 1.0 and 6.0 with the straight line (figure~\ref{fig:further}). The effect itself changes these zones by 4.4 and 10.1 levels. The weights were set long before this photo, so this comparison of the two formulas is a fair test, and it confirms the previous formula.
+
+\subsection*{Discussion}
+
+The algorithm carries over beyond the images it was built on, with two additions: a radius that follows the size of the image, about 1.9\% of its width at Blur 100, and a polygon instead of the disc for the shapes with blades. What we did not check: the width rule on a second photo of another format, the shift of the nine-sided spot at other radii, and the other shapes of PhotoLab.
+
 \end{document}

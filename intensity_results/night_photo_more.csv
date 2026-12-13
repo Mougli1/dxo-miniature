@@ -1,0 +1,37 @@
+weights,blur,zone,mean_gap,mean_difference
+"straight line, per colour",50,"top, blurred",5.53,4.01
+"straight line, per colour",50,sharp band,0.54,0.05
+"straight line, per colour",50,"bottom, blurred",5.63,-0.81
+"straight line, per colour",100,"top, blurred",7.89,6.37
+"straight line, per colour",100,sharp band,0.54,0.05
+"straight line, per colour",100,"bottom, blurred",7.97,-1.74
+"reciprocal, per colour",50,"top, blurred",1.87,1.41
+"reciprocal, per colour",50,sharp band,0.54,0.05
+"reciprocal, per colour",50,"bottom, blurred",1.72,0.36
+"reciprocal, per colour",100,"top, blurred",2.71,2.32
+"reciprocal, per colour",100,sharp band,0.54,0.05
+"reciprocal, per colour",100,"bottom, blurred",2.1,0.72
+"reciprocal, shared (luminance)",50,"top, blurred",2.27,0.42
+"reciprocal, shared (luminance)",50,sharp band,0.54,0.05
+"reciprocal, shared (luminance)",50,"bottom, blurred",2.55,-0.51
+"reciprocal, shared (luminance)",100,"top, blurred",3.11,0.45
+"reciprocal, shared (luminance)",100,sharp band,0.54,0.05
+"reciprocal, shared (luminance)",100,"bottom, blurred",3.46,-0.72
+"reciprocal, shared (brightest colour)",50,"top, blurred",3.83,3.47
+"reciprocal, shared (brightest colour)",50,sharp band,0.54,0.05
+"reciprocal, shared (brightest colour)",50,"bottom, blurred",3.79,2.88
+"reciprocal, shared (brightest colour)",100,"top, blurred",6.2,5.94
+"reciprocal, shared (brightest colour)",100,sharp band,0.54,0.05
+"reciprocal, shared (brightest colour)",100,"bottom, blurred",5.51,4.68
+"measured, per colour",50,"top, blurred",4.28,3.37
+"measured, per colour",50,sharp band,0.54,0.05
+"measured, per colour",50,"bottom, blurred",5.75,5.25
+"measured, per colour",100,"top, blurred",6.93,6.04
+"measured, per colour",100,sharp band,0.54,0.05
+"measured, per colour",100,"bottom, blurred",9.71,9.37
+"measured, shared (luminance)",50,"top, blurred",3.65,2.4
+"measured, shared (luminance)",50,sharp band,0.54,0.05
+"measured, shared (luminance)",50,"bottom, blurred",5.22,4.49
+"measured, shared (luminance)",100,"top, blurred",5.46,3.98
+"measured, shared (luminance)",100,sharp band,0.54,0.05
+"measured, shared (luminance)",100,"bottom, blurred",8.71,8.11

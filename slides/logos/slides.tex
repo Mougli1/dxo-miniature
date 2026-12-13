@@ -79,14 +79,74 @@
 
 \section{What is a tilt lens?}
 
-\begin{frame}{What is a tilt lens?}
-  \TODO
+% Added by Anh Tuan: side view of a camera above a row of houses, normal lens then tilted lens.
+\begin{frame}[t]{What is a tilt lens?}
+  \framesubtitle{A lens that can be tilted relative to the sensor, to rotate the plane of focus}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \includegraphics<1| handout:0>[width=\linewidth]{tilt_1_light}%
+      \includegraphics<2| handout:0>[width=\linewidth]{tilt_2_normal}%
+      \includegraphics<3-| handout:1>[width=\linewidth]{tilt_3_tilted}%
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \small
+      \structure{{Normal camera:}} lens parallel to the sensor
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item The lens focuses each object into an {image point}
+        \item On the sensor: {sharp}. Off it: {blurred}
+        \item<2-> Sharp objects form the \alert{plane of focus}, parallel to the sensor
+      \end{itemize}
+
+      \smallskip
+      \uncover<3->{\structure{{Tilt lens:}} lens tilted relative to the sensor}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<3-> The image points move: the {plane of focus rotates} (Scheimpflug principle, point $S$)
+        \item<4-> Only a {thin band} stays sharp: the \alert{miniature look}
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \section{Why is this effect called “miniature scene”?}
 
-\begin{frame}{Why is this effect called “miniature scene”?}
-  \TODO
+% Added by Anh Tuan. Images: nuit.jpg and nuit_DxO_blur_100_circular_soft.jpg (repo root), resized to 1600 px
+\begin{frame}[t]{Why is this effect called “miniature scene”?}
+  \framesubtitle{A thin sharp zone makes us read the scene as a small object, close to the camera}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \includegraphics<1-2| handout:0>[width=\linewidth]{why_night_original}%
+      \includegraphics<3-| handout:1>[width=\linewidth]{why_night_miniature}\\[0.5mm]
+      \centering\scriptsize
+      \only<1-2| handout:0>{Original photo}%
+      \only<3-| handout:1>{PhotoLab Miniature effect, Blur 100}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \small
+      \structure{{Large scene, far away:}}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item Almost everything is sharp
+      \end{itemize}
+
+      \smallskip
+      \uncover<2->{\structure{{Small object, very close}} (toy, insect):}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<2-> The sharp zone is very thin
+        \item<2-> From experience, a thin sharp band means {small and close}
+      \end{itemize}
+
+      \smallskip
+      \uncover<3->{\structure{{Miniature effect:}}}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<3-> Blur top and bottom, like a tilt lens: a {thin sharp band} on a {large, far} scene
+        \item<3-> Our brain is fooled: the city looks like a \alert{toy model}
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \section{How is it implemented?}
@@ -418,6 +478,69 @@
     \item<4-> One image size (4000 $\times$ 3000 pixels), one photo, and the ``Circular'' shape only
     \item<5-> Two choices that our test images could not set: the weights between black and white, and the separate processing of red, green and blue
   \end{itemize}
+\end{frame}
+
+% Added by Anh Tuan: experiments on the first limit, with new PhotoLab exports (half-size image, 6 and 9 blades,
+% another photo of 5712 x 3213 pixels). Code: code/going_further.py. Gaps: mean gap to PhotoLab, top / bottom, 0 to 255.
+\begin{frame}[t]{Going further (1): sizes, shapes, another photo}
+  \framesubtitle{Experiments on the first limit}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \includegraphics[width=\linewidth]{further_sizes_shapes}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \small
+      \structure{{Experiment:}} half-size image, 6 and 9 blades, another photo
+
+      \smallskip
+      \uncover<2->{\structure{{Results}}}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<2-> Size: \alert{$R = 77 \times \text{width} / 4000$}. Half size: spot of 85 pixels, as PhotoLab
+        \item<3-> Shapes: a polygon instead of the disc. Overlap of the spots: 0.98 instead of 0.93
+        \item<4-> Another photo: gap \alert{0.3\,/\,1.2}, and 1.0\,/\,6.0 with the straight line
+      \end{itemize}
+
+      \smallskip
+      \uncover<5->{\structure{{Message:}} the same algorithm works beyond our test images}
+
+      \smallskip
+      \uncover<6->{\alert{{Limit:}} the width rule was chosen on that photo}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Added by Anh Tuan: one experiment on the second limit (the weights). Numbers: mean gap to PhotoLab's export,
+% night photo, Blur 100, top / bottom, from 0 to 255.
+\begin{frame}[t]{Going further (2): the weights}
+  \framesubtitle{An experiment on the second limit}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\linewidth]{imp_night_weights}\\[0.5mm]
+      \centering\scriptsize Night photo, Blur 100
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \small
+      \structure{{Experiment:}} only the brightest pixels count much more
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item $\text{weight}(v) = 30 / (30 - 29\,v)$ \ instead of \ $1 + 34\,v$
+      \end{itemize}
+
+      \smallskip
+      \uncover<2->{\structure{{Result:}} gap to PhotoLab}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item<2-> \alert{8 $\to$ 2.7 (top), 2.1 (bottom)}
+      \end{itemize}
+
+      \smallskip
+      \uncover<3->{\structure{{Message:}} the mix was the main error, and it can be fixed}
+
+      \smallskip
+      \uncover<4->{\alert{{Limit:}} the colours. The lamps are a little too red}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \begin{frame}
