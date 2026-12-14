@@ -1,9 +1,22 @@
 
-\documentclass[aspectratio=169, 11pt, handout]{beamer}
+\documentclass[aspectratio=169, 11pt, handout]{beamer}   % compact: one page per frame; remove 'handout' to get every step
 
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\usepackage{iftex}
+\ifTUTeX                          % XeLaTeX: Helvetica Neue
+  \usepackage{fontspec}
+  \setsansfont{Helvetica Neue}[BoldFont={Helvetica Neue Bold}]
+  \usefonttheme{professionalfonts}
+  \renewcommand{\familydefault}{\sfdefault}
+  \AtEndPreamble{%                 % math: letters, digits and + - = / ( ) in the same font
+    \usepackage{unicode-math}
+    \setmathfont{latinmodern-math.otf}
+    \setmathfont{Helvetica Neue}[range={up/{num,latin,Latin},"2B,"2212,"3D,"28,"29,"2F,"2C,"2E,"3A}]
+    \setmathfont{Helvetica Neue Italic}[range={it/{latin,Latin}}]}
+\else                             % pdfLaTeX: the default font
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
 \usepackage[english]{babel}
 \usepackage{amsmath, amssymb}
 \usepackage{fontawesome5}  
@@ -64,9 +77,10 @@
 \subtitle{Machine Intelligence of Image}
 \author{Mouloud Merbouche \and Anh Tuan Le}
 \institute[]{Master MVA - ENS Paris-Saclay}
-\date{\today}
+\date{December 16, 2026}   % the defence
 \titlegraphic{\includegraphics[width=5cm]{logo-ens-paris-saclay-ups}}
 
+\usepackage{array}\usepackage{tikz}\usetikzlibrary{calc}
 \begin{document}
 
 \begin{frame}
@@ -79,74 +93,77 @@
 
 \section{What is a tilt lens?}
 
-% Added by Anh Tuan: side view of a camera above a row of houses, normal lens then tilted lens.
+% ---------------- DRAFT (Anh Tuan): tilt lens ----------------
 \begin{frame}[t]{What is a tilt lens?}
-  \framesubtitle{A lens that can be tilted relative to the sensor, to rotate the plane of focus}
+  \framesubtitle{Tilting the lens tilts the plane of focus}
   \begin{columns}[T, onlytextwidth]
-    \begin{column}{0.46\textwidth}
-      \includegraphics<1| handout:0>[width=\linewidth]{tilt_1_light}%
-      \includegraphics<2| handout:0>[width=\linewidth]{tilt_2_normal}%
-      \includegraphics<3-| handout:1>[width=\linewidth]{tilt_3_tilted}%
+    \begin{column}{0.60\textwidth}
+      \includegraphics<1| handout:0>[width=\linewidth]{t_light_side}%
+      \includegraphics<2| handout:0>[width=\linewidth]{t_normal_side}%
+      \includegraphics<3| handout:0>[width=\linewidth]{t_tilt03_side}%
+      \includegraphics<4| handout:0>[width=\linewidth]{t_tilt06_side}%
+      \includegraphics<5->[width=\linewidth]{t_tilt10_side}
     \end{column}
-    \begin{column}{0.51\textwidth}
-      \small
-      \structure{{Normal camera:}} lens parallel to the sensor
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item The lens focuses each object into an {image point}
-        \item On the sensor: {sharp}. Off it: {blurred}
-        \item<2-> Sharp objects form the \alert{plane of focus}, parallel to the sensor
-      \end{itemize}
-
-      \smallskip
-      \uncover<3->{\structure{{Tilt lens:}} lens tilted relative to the sensor}
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item<3-> The image points move: the {plane of focus rotates} (Scheimpflug principle, point $S$)
-        \item<4-> Only a {thin band} stays sharp: the \alert{miniature look}
-      \end{itemize}
+    \begin{column}{0.38\textwidth}
+      \centering\scriptsize Photo\\[1mm]
+      \only<1| handout:0>{\fbox{\rule{0pt}{0.62\linewidth}\rule{0.95\linewidth}{0pt}}}%
+      \includegraphics<2| handout:0>[width=\linewidth]{t_normal_photo}%
+      \includegraphics<3| handout:0>[width=\linewidth]{t_tilt03_photo}%
+      \includegraphics<4| handout:0>[width=\linewidth]{t_tilt06_photo}%
+      \only<5->{\begin{tikzpicture}
+        \node[inner sep=0, anchor=south west] (p) at (0,0) {\includegraphics[width=\linewidth]{t_tilt10_photo}};
+        \useasboundingbox (p.south west) rectangle (p.north east);   % the red frame may stick out a little
+        \draw[red, very thick] ($(p.south west)!0.47!(p.north west)$) rectangle ($(p.south east)!0.62!(p.north east)$);
+      \end{tikzpicture}}
     \end{column}
   \end{columns}
+
+  \medskip
+  \centering\parbox{0.92\textwidth}{\centering
+  \only<1| handout:0>{Each object sends light through the lens. The lens focuses it into one \structure{image point}:\\
+    on the sensor, the object is \alert{sharp}; in front of or behind it, the object is \alert{blurred}}%
+  \only<2| handout:0>{Normal lens: the lens is \structure{parallel} to the sensor. The sharp objects lie on one plane,\\
+    the \structure{plane of focus}, also parallel to the sensor $\to$ \alert{everything in focus}}%
+  \only<3-4| handout:0>{\structure{Tilt the lens} relative to the sensor: the image points move,\\
+    and the plane of focus \alert{rotates} with the lens}%
+  \only<5| handout:0>{The plane of focus now cuts the scene at an angle:\\
+    only a \alert{thin band} stays sharp, everything above and below is blurred}%
+  \only<6>{A normal lens can only \structure{move} the plane of focus, closer or farther.\\
+    A tilt lens can also \alert{rotate} it: this gives the thin sharp band of the \alert{miniature look}}}
 \end{frame}
 
 \section{Why is this effect called “miniature scene”?}
 
-% Added by Anh Tuan. Images: nuit.jpg and nuit_DxO_blur_100_circular_soft.jpg (repo root), resized to 1600 px
+% ---------------- DRAFT (Anh Tuan): miniature scene, slide A ----------------
 \begin{frame}[t]{Why is this effect called “miniature scene”?}
-  \framesubtitle{A thin sharp zone makes us read the scene as a small object, close to the camera}
+  \framesubtitle{In real life: a small object, photographed very close}
+  \centering
+  \includegraphics[height=0.62\textheight]{toy_town}
+
+  \medskip
+  \large Very close to a small object: only a \alert{thin band} is sharp
+\end{frame}
+
+% ---------------- DRAFT (Anh Tuan): miniature scene, slide B ----------------
+\begin{frame}[t]{Why is this effect called “miniature scene”?}
+  \framesubtitle{The same thin band on a large, far scene}
   \begin{columns}[T, onlytextwidth]
-    \begin{column}{0.52\textwidth}
-      \includegraphics<1-2| handout:0>[width=\linewidth]{why_night_original}%
-      \includegraphics<3-| handout:1>[width=\linewidth]{why_night_miniature}\\[0.5mm]
-      \centering\scriptsize
-      \only<1-2| handout:0>{Original photo}%
-      \only<3-| handout:1>{PhotoLab Miniature effect, Blur 100}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=0.86\linewidth]{why_night_original}\\[1mm]
+      \small Large scene, far away: \structure{everything sharp}
     \end{column}
-    \begin{column}{0.44\textwidth}
-      \small
-      \structure{{Large scene, far away:}}
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item Almost everything is sharp
-      \end{itemize}
-
-      \smallskip
-      \uncover<2->{\structure{{Small object, very close}} (toy, insect):}
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item<2-> The sharp zone is very thin
-        \item<2-> From experience, a thin sharp band means {small and close}
-      \end{itemize}
-
-      \smallskip
-      \uncover<3->{\structure{{Miniature effect:}}}
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item<3-> Blur top and bottom, like a tilt lens: a {thin sharp band} on a {large, far} scene
-        \item<3-> Our brain is fooled: the city looks like a \alert{toy model}
-      \end{itemize}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics<2->[width=0.86\linewidth]{why_night_miniature}%
+      \only<1| handout:0>{\rule{0pt}{0.645\linewidth}}\\[1mm]
+      \uncover<2->{\small Blur top and bottom, \structure{like a tilt lens}}
     \end{column}
   \end{columns}
+
+  \medskip
+  \centering
+  \uncover<3->{\large Thin sharp band $\to$ our brain reads \alert{small and close}: a \alert{toy model}}
 \end{frame}
 
 \section{How is it implemented?}
@@ -158,57 +175,83 @@
 % The picture on the left changes with them: <1-2> means "during steps 1 and 2".
 % On a single page (handout option), only one picture of a slide is kept: "handout:0" hides the others.
 
+% ---------------- DRAFT (Anh Tuan): observation, photo 1 ----------------
+\newcommand{\obscell}[3]{\begin{minipage}[t]{0.245\textwidth}\centering\scriptsize\textbf{#1}\\[0.5mm]\includegraphics[width=\linewidth]{#2}\end{minipage}}
+\newlength{\lakew}
+\newcommand{\lakecell}[4]{% label, image, step it appears, caption
+  \begin{minipage}[t]{\lakew}\centering\scriptsize\visible<#3->{\textbf{#1}}\\[0.3mm]
+  \visible<#3->{\begin{tikzpicture}
+    \node[inner sep=0, anchor=south west] (p) at (0,0) {\includegraphics[width=\lakew]{#2}};
+    \ifx&#4&\else
+    \node[anchor=north, fill=black, fill opacity=0.62, text opacity=1, text=white, font=\scriptsize,
+          text width=0.97\lakew, align=center, inner sep=1.5pt] at (p.north) {#4};
+    \fi
+  \end{tikzpicture}}\end{minipage}}
+\newcommand{\lakegrid}{%
+  \lakecell{Blur 0\,/\,0, original}{obs_lake_settings_0}{1}{}\hfill
+  \lakecell{Blur 51\,/\,51}{obs_lake_settings_1}{2}{Top and bottom blurred, middle band sharp}\\[0.3mm]
+  \lakecell{Blur 100\,/\,100}{obs_lake_settings_2}{3}{Stronger, same band. Near branch: sharp in the band, blurred below}\hfill
+  \lakecell{Blur 100\,/\,0}{obs_lake_settings_3}{4}{Only the top is blurred}}
 \begin{frame}[t]{Observation}
-  \framesubtitle{Photo 1: a landscape, to see what the effect does}
-  \begin{columns}[T, onlytextwidth]
-    \begin{column}{0.46\textwidth}
-      \includegraphics<1-2| handout:1>[width=\linewidth]{obs_lake_settings}%
-      \includegraphics<3-| handout:0>[width=\linewidth]{obs_lake_zoom}%
-    \end{column}
-    \begin{column}{0.51\textwidth}
-      \small
-      \structure{{Settings tested}} (Blur top\,/\,bottom)\\
-      0/0, \ 51/51, \ 100/100, \ 100/0
+  \framesubtitle{Photo 1: a landscape, to see where the effect blurs}
+  \vspace{-1mm}
+  \only<1-4| handout:0>{%
+    \setlength{\lakew}{0.245\textwidth}%
+    \centering\begin{minipage}{0.52\textwidth}\lakegrid\end{minipage}}%
+  \only<5->{%
+    \setlength{\lakew}{0.235\textwidth}%
+    \begin{columns}[T, onlytextwidth]
+      \begin{column}{0.52\textwidth}\lakegrid\end{column}
+      \begin{column}{0.45\textwidth}
+        \vspace{8mm}\small
+        \structure{Where?}\\ Blur above and below a \alert{fixed sharp band}, with \alert{two independent sliders}: like a tilt lens
 
-      \medskip
-      \uncover<2->{\structure{{We observe}}}
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item<2-> Blur above and below a {sharp band}, and each side has its own slider
-        \item<3-> The blur is {gradual}, and stronger at 100 than at 51
-        \item<4-> It follows the {height} in the image, not the subject
-      \end{itemize}
-
-      \medskip
-      \uncover<5->{\alert{{Limit:}} we cannot see the {shape} of the blur. We need points of light: photo 2}
-    \end{column}
-  \end{columns}
+        \bigskip
+        \uncover<6->{\structure{By which rule?}\\ The blur follows the \alert{height in the image}, not the distance to the camera}
+      \end{column}
+    \end{columns}}
 \end{frame}
 
+% ---------------- DRAFT (Anh Tuan): observation, photo 2, the lamp ----------------
 \begin{frame}[t]{Observation}
   \framesubtitle{Photo 2: a night view, to see the shape of the blur}
+  \centering
+  \only<1| handout:0>{\includegraphics[height=0.66\textheight]{obs_night_settings}\\[1mm]
+    {\small Lamps are points of light: each one shows the shape of the blur}}%
+  \only<2->{%
+  \obscell{Without the effect}{obs_night_lamp_0}{}\hfill
+  \obscell{Blur 50, Circular}{obs_night_lamp_1}{}\hfill
+  \obscell{Blur 100, Circular}{obs_night_lamp_2}{}\hfill
+  \obscell{Blur 100, 6 blades}{obs_night_lamp_3}{}
+
+  \bigskip
+  \begin{itemize}
+    \item<3-> The shape of the spot is the \structure{name of the option}: Circular $\to$ a \alert{disc}, 6 blades $\to$ a \alert{hexagon}
+    \item<4-> Blur 50 $\to$ 100: the spots get \alert{bigger}
+  \end{itemize}}
+\end{frame}
+
+% ---------------- DRAFT (Anh Tuan): observation, photo 2, the strips ----------------
+\begin{frame}[t]{Observation}
+  \framesubtitle{Photo 2: how the spots change with the height}
   \begin{columns}[T, onlytextwidth]
-    \begin{column}{0.46\textwidth}
-      \includegraphics<1| handout:1>[width=\linewidth]{obs_night_settings}%
-      \includegraphics<2-3| handout:0>[width=\linewidth]{obs_night_lamp}%
-      \includegraphics<4-| handout:0>[width=\linewidth]{obs_night_strips}%
+    \begin{column}{0.54\textwidth}
+      \includegraphics[width=\linewidth]{obs_night_strips}
     \end{column}
-    \begin{column}{0.51\textwidth}
+    \begin{column}{0.43\textwidth}
       \small
-      \structure{{Settings tested}} (one change at a time)\\
-      Blur 50, \ Blur 100, \ shape ``6 blades''
+      \structure{PhotoLab's lines}: solid at 30\,\%, dashed at 10\,\%
 
       \medskip
-      \uncover<2->{\structure{{We observe}}}
       \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item<2-> A lamp turns into a {disc} with a sharp edge, or a {hexagon} with ``6 blades''
-        \item<3-> Blur 50 $\to$ 100: the spots get {bigger}
-        \item<4-> The spots {grow} as we move away from the sharp band, then stop growing
+        \setlength{\itemsep}{3pt}
+        \item<2-> Below the \structure{solid line}: \alert{no blur}
+        \item<3-> From the solid to the \structure{dashed line}: the spots \alert{grow}
+        \item<4-> Beyond the dashed line: they keep their \alert{largest size}
       \end{itemize}
 
       \medskip
-      \uncover<5->{\alert{{How does PhotoLab do it?}} The two photos leave three questions open}
+      \uncover<5->{\alert{{How does PhotoLab do it?}} Three open questions}
     \end{column}
   \end{columns}
 \end{frame}
@@ -351,9 +394,7 @@
   \framesubtitle{Question 1: how far do we fetch the neighbors? The radius $R$}
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.46\textwidth}
-      \includegraphics<1| handout:0>[width=\linewidth]{alg_neighbors}%
-      \includegraphics<2-3| handout:1>[width=\linewidth]{alg_strength}%
-      \includegraphics<4-| handout:0>[width=\linewidth]{alg_rmax}%
+      \includegraphics[width=\linewidth]{alg_strength}%
     \end{column}
     \begin{column}{0.51\textwidth}
       \small
@@ -396,7 +437,7 @@
         \item<3-> Checkerboard: $255 \times \dfrac{P}{P + 1} = 248$, so \alert{$P \approx 35$}
       \end{itemize}
 
-      \medskip
+      \smallskip
       \uncover<4->{\structure{{Between black and white}} ($v$ from 0 to 1)}
       \begin{itemize}
         \setlength{\itemsep}{1pt}
@@ -430,117 +471,123 @@
 
 \subsection{Results}
 
-% The night photo through code/miniature.py, next to PhotoLab's export. The numbers are those of
-% code/compare_with_photolab.py, at Blur 100.
-
 \begin{frame}[t]{Results}
-  \framesubtitle{Validation on the night photo, which was not used to set the algorithm}
-  \begin{columns}[T, onlytextwidth]
-    \begin{column}{0.46\textwidth}
-      \includegraphics[width=\linewidth]{val_night}
-    \end{column}
-    \begin{column}{0.51\textwidth}
-      \small
-      \structure{{Our program against PhotoLab}} (Blur 100)
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item {Same}: where the blur is, the size of the spots, how they grow
-        \item<2-> {Different}: our result is {paler}, and the lamps stand out less
-      \end{itemize}
-
-      \medskip
-      \uncover<3->{\structure{{Mean gap between two images}} (0 to 255)}
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item<3-> Before and after PhotoLab's effect: 16 to 26
-        \item<4-> Our result and PhotoLab's: {8}
-      \end{itemize}
-
-      \medskip
-      \uncover<5->{\alert{{The sizes are right, so the radius is right:}} it is the mix that we have to improve}
-    \end{column}
-  \end{columns}
+  \framesubtitle{The night photo at Blur 100: PhotoLab and our program}
+  \vspace{-2mm}
+  \only<1| handout:0>{%
+    \begin{columns}[T, onlytextwidth]
+      \begin{column}{0.495\textwidth}\centering\textbf{PhotoLab}\\[0.5mm]\includegraphics[width=\linewidth]{res_full_pl}\end{column}
+      \begin{column}{0.495\textwidth}\centering\textbf{Ours}\\[0.5mm]\includegraphics[width=\linewidth]{res_full_ours}\end{column}
+    \end{columns}}%
+  \only<2| handout:0>{%
+    \begin{columns}[T, onlytextwidth]
+      \begin{column}{0.495\textwidth}\centering\textbf{PhotoLab}, top\\[0.5mm]\includegraphics[width=0.94\linewidth]{res_top_pl}\end{column}
+      \begin{column}{0.495\textwidth}\centering\textbf{Ours}, top\\[0.5mm]\includegraphics[width=0.94\linewidth]{res_top_ours}\end{column}
+    \end{columns}
+    \vspace{1mm}\centering\small Our spots are \alert{paler}, the dark background \alert{lighter}}%
+  \only<3->{%
+    \begin{columns}[T, onlytextwidth]
+      \begin{column}{0.495\textwidth}\centering\textbf{PhotoLab}, bottom\\[0.5mm]\includegraphics[width=0.94\linewidth]{res_bot_pl}\end{column}
+      \begin{column}{0.495\textwidth}\centering\textbf{Ours}, bottom\\[0.5mm]\includegraphics[width=0.94\linewidth]{res_bot_ours}\end{column}
+    \end{columns}
+    \vspace{1mm}\centering\small Our white lamps \alert{stand out less}}%
+  \only<4>{\\[0.5mm]\large\structure{Same blur geometry. Ours is paler: the lamps stand out less}\\[0.3mm]
+    {\scriptsize\color{gray} mean gap to PhotoLab: 8 levels out of 255}}
 \end{frame}
 
 \section{Conclusion}
 
-\begin{frame}{Conclusion}
-  \structure{How the effect is implemented, as far as we can reproduce it}
+\begin{frame}[t]{Conclusion}
+  \structure{How PhotoLab does it, as far as we can reproduce it}
   \begin{itemize}
-    \item A disc blur, whose radius depends on the height in the image and on the Blur slider
-    \item<2-> A weighted average: the brighter a pixel, the more it counts
-    \item<3-> On the night photo: the spots have the right place and the right size, but our result is paler, 8 levels away from PhotoLab's at Blur 100
+    \item A \alert{disc blur}, its radius set by the \alert{height in the image} and the \alert{Blur slider}
+    \item A \alert{weighted average}: the brighter a pixel, the more it counts
   \end{itemize}
-
   \medskip
-  \uncover<4->{\structure{Limits}}
+  \structure{Result}
   \begin{itemize}
-    \item<4-> One image size (4000 $\times$ 3000 pixels), one photo, and the ``Circular'' shape only
-    \item<5-> Two choices that our test images could not set: the weights between black and white, and the separate processing of red, green and blue
+    \item Right place, right size. Paler than PhotoLab: a gap of 8 levels
   \end{itemize}
+  \medskip
+  \structure{Limits}
+  \begin{enumerate}
+    \item One image size (4000 $\times$ 3000), one photo, the ``Circular'' shape only
+    \item The weights of the grays, and the colours: our black and white test images could not set them
+  \end{enumerate}
 \end{frame}
 
-% Added by Anh Tuan: experiments on the first limit, with new PhotoLab exports (half-size image, 6 and 9 blades,
-% another photo of 5712 x 3213 pixels). Code: code/going_further.py. Gaps: mean gap to PhotoLab, top / bottom, 0 to 255.
-\begin{frame}[t]{Going further (1): sizes, shapes, another photo}
-  \framesubtitle{Experiments on the first limit}
+\newcommand{\updated}[1]{\begin{beamercolorbox}[sep=4pt, rounded=true]{block body}\small\structure{Updated conclusion:} #1\end{beamercolorbox}}
+
+\section{Going further}
+
+\begin{frame}[t]{Going further (1): image size and shapes}
+  \framesubtitle{New exports, each changes one thing: half size, 6 and 9 blades, a new photo}
+  \structure{From limit 1:} we had tested one image size, one photo, and the ``Circular'' shape only
+
+  \smallskip
   \begin{columns}[T, onlytextwidth]
-    \begin{column}{0.50\textwidth}
-      \includegraphics[width=\linewidth]{further_sizes_shapes}
+    \begin{column}{0.55\textwidth}
+      \centering\scriptsize
+      \begin{tabular}{@{}c@{\,}c@{\;\;}c@{\,}c@{}}
+        PhotoLab & Ours & PhotoLab & Ours \\
+        \includegraphics[width=0.19\linewidth]{gf1_6bl_pl} & \includegraphics[width=0.19\linewidth]{gf1_6bl_ours} &
+        \includegraphics[width=0.19\linewidth]{gf1_9bl_pl} & \includegraphics[width=0.19\linewidth]{gf1_9bl_ours}
+      \end{tabular}\\[1mm]
+      \begin{tabular}{@{}c@{\;}c@{}}
+        PhotoLab, new photo & Ours \\
+        \includegraphics[width=0.37\linewidth]{gf1_photo_pl} & \includegraphics[width=0.37\linewidth]{gf1_photo_ours}
+      \end{tabular}
     \end{column}
-    \begin{column}{0.47\textwidth}
-      \small
-      \structure{{Experiment:}} half-size image, 6 and 9 blades, another photo
-
-      \smallskip
-      \uncover<2->{\structure{{Results}}}
+    \begin{column}{0.42\textwidth}
+      \small\vspace{3mm}
       \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item<2-> Size: \alert{$R = 77 \times \text{width} / 4000$}. Half size: spot of 85 pixels, as PhotoLab
-        \item<3-> Shapes: a polygon instead of the disc. Overlap of the spots: 0.98 instead of 0.93
-        \item<4-> Another photo: gap \alert{0.3\,/\,1.2}, and 1.0\,/\,6.0 with the straight line
+        \setlength{\itemsep}{6pt}
+        \item Half size $\to$ \alert{half the radius}
+        \item 6 or 9 blades $\to$ a \alert{polygon} spot
+        \item New photo $\to$ \alert{close} to PhotoLab
       \end{itemize}
+    \end{column}
+  \end{columns}
+  \vfill
+  \updated{a disc or a \alert{polygon}, its radius set by the height, the Blur slider and the \alert{image width}}
+\end{frame}
 
-      \smallskip
-      \uncover<5->{\structure{{Message:}} the same algorithm works beyond our test images}
+\begin{frame}[t]{Going further (2): the weights of the grays}
+  \framesubtitle{Experiment: one checkerboard per gray}
+  \structure{From limit 2:} ours is paler, and the weight of the grays was only a \alert{guess}
+  \bigskip
 
-      \smallskip
-      \uncover<6->{\alert{{Limit:}} the width rule was chosen on that photo}
+  \centering
+  \includegraphics[width=0.50\textwidth]{gf2_checkers}\\[0.5mm]
+  {\scriptsize gray 32 \hspace{0.12\textwidth} gray 128 \hspace{0.12\textwidth} gray 224}\\[2mm]
+  \small Black squares and squares of \structure{one gray}: PhotoLab blurs them into one flat gray.\\[1mm]
+  The closer it is to the gray, the more \alert{the gray weighs}. One checkerboard per gray, 8 grays.
+\end{frame}
+
+\begin{frame}[t]{Going further (2): the weights of the grays}
+  \framesubtitle{Result: the weight shoots up only near white}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.62\textwidth}
+      \includegraphics[width=0.95\linewidth]{gf2_weights_3}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small\vspace{4mm}
+      Each dot: the weight of \structure{one gray}\\[3mm]
+      Mid-gray: our straight line gives \alert{18}, PhotoLab only \alert{1.5}\\[3mm]
+      $30 / (30 - 29v)$ follows the dots: only the \alert{brightest} grays weigh much more
     \end{column}
   \end{columns}
 \end{frame}
 
-% Added by Anh Tuan: one experiment on the second limit (the weights). Numbers: mean gap to PhotoLab's export,
-% night photo, Blur 100, top / bottom, from 0 to 255.
-\begin{frame}[t]{Going further (2): the weights}
-  \framesubtitle{An experiment on the second limit}
-  \begin{columns}[T, onlytextwidth]
-    \begin{column}{0.56\textwidth}
-      \includegraphics[width=\linewidth]{imp_night_weights}\\[0.5mm]
-      \centering\scriptsize Night photo, Blur 100
-    \end{column}
-    \begin{column}{0.41\textwidth}
-      \small
-      \structure{{Experiment:}} only the brightest pixels count much more
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item $\text{weight}(v) = 30 / (30 - 29\,v)$ \ instead of \ $1 + 34\,v$
-      \end{itemize}
-
-      \smallskip
-      \uncover<2->{\structure{{Result:}} gap to PhotoLab}
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item<2-> \alert{8 $\to$ 2.7 (top), 2.1 (bottom)}
-      \end{itemize}
-
-      \smallskip
-      \uncover<3->{\structure{{Message:}} the mix was the main error, and it can be fixed}
-
-      \smallskip
-      \uncover<4->{\alert{{Limit:}} the colours. The lamps are a little too red}
-    \end{column}
-  \end{columns}
+\begin{frame}[t]{Going further (2): the weights of the grays}
+  \framesubtitle{Result on the night photo, Blur 100}
+  \centering\scriptsize
+  \begin{tabular}{@{}c@{\;}c@{\;}c@{}}
+    Ours, straight line & \textbf{PhotoLab} & Ours, $30 / (30 - 29v)$ \\
+    \includegraphics[width=0.325\textwidth]{res_bot_ours} & \includegraphics[width=0.325\textwidth]{res_bot_pl} & \includegraphics[width=0.325\textwidth]{res_bot_recip}
+  \end{tabular}\\[2mm]
+  \small The lamps stand out like PhotoLab's. Gap to PhotoLab: \alert{8 $\to$ 2 to 3 levels}\\[3mm]
+  \raggedright\updated{a weighted average where \alert{only the brightest pixels count much more}: $30 / (30 - 29v)$}
 \end{frame}
 
 \begin{frame}

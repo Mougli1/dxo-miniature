@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Tilt lens explorer</title>
+<style>
+  body { font-family: -apple-system, Helvetica, Arial, sans-serif; margin: 12px; color: #222; background: #fff; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-bottom: 4px; font-size: 14px; }
+  .controls label { display: flex; align-items: center; gap: 6px; }
+  .controls input[type=range] { width: 160px; }
+  button { margin: 2px 2px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
+  button.on { background: #fde3c4; border-color: #d97706; }
+  svg text { font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <span>Scene:
+    <button id="sceneHouses" onclick="setScene('houses')">From above</button>
+    <button id="scenePerson" onclick="setScene('person')">Eye level</button></span>
+  <span>Lens:
+    <button onclick="preset('normal')">Normal</button>
+    <button onclick="preset('tilted')">Tilted</button></span>
+  <span>Show:
+    <button id="st1" onclick="setStep(1)">1. Light</button>
+    <button id="st2" onclick="setStep(2)">2. Plane of focus</button></span>
+</div>
+<div class="controls">
+  <label>Camera angle <input type="range" id="theta" min="-20" max="90" step="0.5"><span id="thetaV"></span></label>
+  <label>Lens tilt <input type="range" id="alpha" min="-12" max="12" step="0.1"><span id="alphaV"></span></label>
+  <input type="hidden" id="focus">
+</div>
+
+<svg id="svg" font-family="Helvetica, Arial, sans-serif" font-size="12" viewBox="0 0 760 620" style="width:100%; max-width:760px; height:auto">
+  <defs id="defs"></defs>
+  <g id="side"></g>
+  <g id="photo"></g>
+</svg>
+
+<script>
+// ---------------------------------------------------------------------------------------------
+// Simplified 2-D side view, not to scale. Thin lens of focal length FL and half aperture AP.
+// The lens can be tilted relative to the sensor. Every object point P has an image point P'
+// (lens formula 1/f = 1/d_object + 1/d_image, distances measured across the lens). P is sharp
+// when P' lies on the sensor; otherwise its light makes a spot on the sensor (the blur).
+// The plane of focus is the set of object points whose image lies on the sensor.
+// ---------------------------------------------------------------------------------------------
+const G = 300, FL = 36, AP = 20, BLUR_GAIN = 3.6
+const PHOTO = {x: 205, y: 372, w: 350, h: 230}
+const SHARP_C = "#16a34a"
+const NEAR_C = "#c1121f", FAR_C = "#0077b6", POF_C = "#e07a00", SENSOR_C = "#3b82f6", LENS_C = "#9333ea"
+const NS = "http://www.w3.org/2000/svg"
+const COLORS = ["#e76f51", "#2a9d8f", "#e9c46a", "#457b9d", "#f4a261", "#8ab17d", "#b5838d"]
+const SCENES = {
+  houses: {camera: {x: 420, y: 62}, theta: 90, focus: 231, fov: 50, tilt: 10},
+  person: {camera: {x: 230, y: 170}, theta: 0, focus: 290, fov: 26, tilt: 8},
+}
+let scene = "houses"
+let step = 2
+
+const $ = id => document.getElementById(id)
+const deg = a => a * Math.PI / 180
+const halfFov = () => deg(SCENES[scene].fov)
+const add = (a, b) => ({x: a.x + b.x, y: a.y + b.y})
+const sub = (a, b) => ({x: a.x - b.x, y: a.y - b.y})
+const mul = (a, k) => ({x: a.x * k, y: a.y * k})
+const dot = (a, b) => a.x * b.x + a.y * b.y
+const norm = a => Math.hypot(a.x, a.y)
+const unit = a => mul(a, 1 / norm(a))
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag)
+  for (const k in attrs) e.setAttribute(k, attrs[k])
+  if (parent) parent.appendChild(e)
+  return e
+}
+// crossing of the line P + t d with the line A + k e (returns t and the point)
+function cross(P, d, A, e) {
+  const det = d.x * (-e.y) - d.y * (-e.x)
+  if (Math.abs(det) < 1e-12) return null
+  const w = sub(A, P)
+  const t = (w.x * (-e.y) - w.y * (-e.x)) / det
+  return {t, p: add(P, mul(d, t))}
+}
+
+for (let i = 0; i <= 20; i++) {
+  const f = el("filter", {id: "b" + i, x: "-50%", y: "-50%", width: "200%", height: "200%"}, $("defs"))
+  el("feGaussianBlur", {stdDeviation: i * 0.5}, f)
+}
+
+function objects() {
+  if (scene === "houses") {
+    const list = []
+    for (let i = 0; i < 11; i++) {
+      const x = 325 + i * 36
+      list.push({kind: "house", x, top: G - 22, point: {x, y: G - 7}, color: COLORS[i % COLORS.length]})
+    }
+    return list
+  }
+  const list = []
+  for (let k = 0; k < 8; k++) list.push({kind: "person", x: 520, part: k, point: {x: 520, y: 148 + k * 20}})
+  return list
+}
+
+function geometry(theta, alpha, focus) {
+  const L = SCENES[scene].camera
+  const d = {x: Math.cos(deg(theta)), y: Math.sin(deg(theta))}      // optical axis (where the camera points)
+  const n = {x: -d.y, y: d.x}                                        // across the axis
+  const ca = Math.cos(deg(alpha)), sa = Math.sin(deg(alpha))
+  const na = add(mul(n, ca), mul(d, sa))                             // along the lens
+  const nl = sub(mul(d, ca), mul(n, sa))                             // across the lens (its own axis)
+  const V = 1 / (1 / FL - 1 / focus)                                 // sensor distance: focus at "focus" without tilt
+  const Cs = sub(L, mul(d, V))                                       // centre of the sensor
+  const g = {L, d, n, na, nl, V, Cs}
+  g.toImage = P => {
+    const r = sub(P, L), dObj = dot(r, nl)
+    if (dObj <= FL + 0.01) return null
+    const dImg = 1 / (1 / FL - 1 / dObj)
+    return sub(L, mul(r, dImg / dObj))
+  }
+  g.toObject = Q => {
+    const r = sub(Q, L), dImg = -dot(r, nl)
+    if (dImg <= FL + 0.01) return null
+    const dObj = 1 / (1 / FL - 1 / dImg)
+    return sub(L, mul(r, dObj / dImg))
+  }
+  // plane of focus: the objects of two points of the sensor
+  const P1 = g.toObject(add(Cs, mul(n, 18))), P2 = g.toObject(add(Cs, mul(n, -18)))
+  if (P1 && P2) { g.pofPoint = P1; g.pofDir = unit(sub(P1, P2)) }
+  else { g.pofPoint = add(L, mul(d, focus)); g.pofDir = n }
+  // Scheimpflug point: sensor line and lens line meet there
+  const c = cross(Cs, n, L, na)
+  g.S = Math.abs(sa) > 1e-3 && c ? c.p : null
+  return g
+}
+
+// the spot that the light of P makes on the sensor: its two ends, and its size
+function spot(P, g) {
+  const I = g.toImage(P)
+  if (!I) return null
+  const ends = []
+  for (const k of [AP, -AP]) {
+    const E = add(g.L, mul(g.na, k))
+    const c = cross(E, sub(I, E), g.Cs, g.n)
+    if (!c) return null
+    ends.push(c.p)
+  }
+  return {I, ends, size: norm(sub(ends[0], ends[1]))}
+}
+const blurOf = (P, g) => { const s = spot(P, g); return s ? Math.min(10, BLUR_GAIN * s.size) : 10 }
+
+function photoY(P, g) {
+  const r = sub(P, g.L), along = dot(r, g.d), across = dot(r, g.n)
+  if (along <= 1) return null
+  const t = across / along
+  if (Math.abs(t) > Math.tan(halfFov())) return null
+  return PHOTO.y + PHOTO.h / 2 + t / Math.tan(halfFov()) * PHOTO.h / 2
+}
+const longLine = (P, dir, len) => ({x1: P.x - dir.x * len, y1: P.y - dir.y * len, x2: P.x + dir.x * len, y2: P.y + dir.y * len})
+
+function draw() {
+  const theta = +$("theta").value, alpha = +$("alpha").value, focus = +$("focus").value
+  $("thetaV").textContent = theta.toFixed(1) + "°"
+  $("alphaV").textContent = alpha.toFixed(1) + "°"
+  const g = geometry(theta, alpha, focus)
+  drawSide(g, theta)
+  drawPhoto(g, theta)
+}
+
+function drawSide(g, theta) {
+  const side = $("side")
+  side.innerHTML = ""
+  const clip = el("clipPath", {id: "sideclip"}, side)
+  el("rect", {x: 0, y: 0, width: 760, height: 340}, clip)
+  const s = el("g", {"clip-path": "url(#sideclip)"}, side)
+  el("rect", {x: 0, y: 0, width: 760, height: G, fill: "#f3f8fc"}, s)
+  el("rect", {x: 0, y: G, width: 760, height: 40, fill: "#e8e2d4"}, s)
+  if (scene === "houses")
+    {}
+  else
+    el("rect", {x: g.L.x - 4, y: g.L.y + 14, width: 8, height: G - g.L.y - 14, fill: "#999"}, s)
+  el("line", {x1: 0, y1: G, x2: 760, y2: G, stroke: "#8a8170", "stroke-width": 1.5}, s)
+
+  const a1 = deg(theta) - halfFov(), a2 = deg(theta) + halfFov()
+  el("path", {d: `M${g.L.x} ${g.L.y} L${g.L.x + Math.cos(a1) * 900} ${g.L.y + Math.sin(a1) * 900} L${g.L.x + Math.cos(a2) * 900} ${g.L.y + Math.sin(a2) * 900} Z`,
+              fill: "#fff6c8", opacity: 0.55}, s)
+
+  // step 1: light from each object to the lens
+  if (step >= 1)
+    for (const o of objects()) {
+      if (photoY(o.point, g) === null) continue
+      el("line", {x1: o.point.x, y1: o.point.y, x2: g.L.x, y2: g.L.y, stroke: "#f59e0b", "stroke-width": 1, opacity: 0.55}, s)
+    }
+  // step 2: the plane of focus; with a tilt, sensor, lens and plane meet at S
+  if (step >= 2) {
+    el("line", Object.assign(longLine(g.pofPoint, g.pofDir, 1500), {stroke: POF_C, "stroke-width": 3}), s)
+  }
+
+  for (const o of objects()) {
+    const b = blurOf(o.point, g)
+    const sharp = b < 1.2 && photoY(o.point, g) !== null
+    if (o.kind === "house")
+      el("rect", {x: o.x - 9, y: o.top, width: 18, height: 22, fill: o.color, stroke: sharp && step >= 2 ? SHARP_C : "none", "stroke-width": 3}, s)
+    else
+      el("rect", {x: o.x - 7, y: o.point.y - 10, width: 14, height: 20, fill: o.part === 0 ? "#f1c27d" : (o.part < 4 ? "#457b9d" : "#264653"),
+                  stroke: sharp && step >= 2 ? SHARP_C : "none", "stroke-width": 3}, s)
+  }
+  // camera body, sensor, lens, axis
+  const back = sub(g.Cs, mul(g.d, 8))
+  const body = [add(g.L, mul(g.n, -16)), add(g.L, mul(g.n, 16)), add(back, mul(g.n, 16)), add(back, mul(g.n, -16))]
+  el("path", {d: "M" + body.map(p => `${p.x} ${p.y}`).join(" L") + " Z", fill: "#444", opacity: 0.85}, s)
+  el("line", Object.assign(longLine(g.Cs, g.n, 15), {stroke: SENSOR_C, "stroke-width": 4}), s)
+  el("line", Object.assign(longLine(g.L, g.na, 20), {stroke: LENS_C, "stroke-width": 4}), s)
+
+  // labels
+  const flat = Math.abs(g.pofDir.y) < 0.05
+  const lab = flat ? {x: 30, y: g.pofPoint.y - 6 + (g.pofDir.y / g.pofDir.x) * (30 - g.pofPoint.x)} : add(g.pofPoint, mul(g.pofDir, g.pofDir.y < 0 ? 70 : -70))
+  if (step >= 2) el("text", {x: lab.x + (flat ? 0 : 8), y: lab.y, fill: POF_C, "font-weight": "bold"}, s).textContent = "plane of focus"
+  el("text", {x: 8, y: 334, fill: "#888"}, side).textContent = "simplified, not to scale"
+}
+
+function drawPhoto(g, theta) {
+  const photo = $("photo")
+  photo.innerHTML = ""
+  el("text", {x: PHOTO.x, y: PHOTO.y - 8}, photo).textContent = "Photo"
+  const pclip = el("clipPath", {id: "pclip"}, photo)
+  el("rect", {x: PHOTO.x, y: PHOTO.y, width: PHOTO.w, height: PHOTO.h}, pclip)
+  const p = el("g", {"clip-path": "url(#pclip)"}, photo)
+  let hy = PHOTO.y + PHOTO.h / 2 + Math.tan(-deg(theta)) / Math.tan(halfFov()) * PHOTO.h / 2
+  hy = Math.max(PHOTO.y, Math.min(PHOTO.y + PHOTO.h, hy))
+  el("rect", {x: PHOTO.x, y: PHOTO.y, width: PHOTO.w, height: PHOTO.h, fill: "#e8e2d4"}, p)
+  el("rect", {x: PHOTO.x, y: PHOTO.y, width: PHOTO.w, height: Math.max(0, hy - PHOTO.y), fill: "#dbeafe"}, p)
+  const objs = objects().sort((a, b) => norm(sub(b.point, g.L)) - norm(sub(a.point, g.L)))
+  for (const o of objs) {
+    const y = photoY(o.point, g)
+    if (y === null) continue
+    const dist = dot(sub(o.point, g.L), g.d)   // depth along the optical axis: sets the size in the photo
+    const filter = `url(#b${Math.round(blurOf(o.point, g) * 2)})`
+    if (o.kind === "house") {
+      const size = (scene === "houses" ? 2000 : 3200) / dist, spacing = (scene === "houses" ? 9000 : 7000) / dist
+      for (let j = -3; j <= 3; j++) {
+        const cx = PHOTO.x + PHOTO.w / 2 + j * spacing
+        el("rect", {x: cx - size / 2, y: y - size * 0.6, width: size, height: size * 1.2,
+                    fill: COLORS[(j + 3 + Math.round(o.x / 44)) % COLORS.length], filter}, p)
+      }
+    } else {
+      const cx = PHOTO.x + PHOTO.w / 2
+      const segH = 20 / (Math.tan(halfFov()) * 2 * dist) * PHOTO.h * 1.05
+      if (o.part === 0) el("circle", {cx, cy: y, r: segH * 0.55, fill: "#f1c27d", filter}, p)
+      else el("rect", {x: cx - (o.part < 4 ? 0.8 : 0.5) * segH, y: y - segH / 2, width: (o.part < 4 ? 1.6 : 1) * segH, height: segH,
+                       fill: o.part < 4 ? "#457b9d" : "#264653", filter}, p)
+    }
+  }
+  el("rect", {x: PHOTO.x, y: PHOTO.y, width: PHOTO.w, height: PHOTO.h, fill: "none", stroke: "#333", "stroke-width": 1.5}, photo)
+}
+
+function preset(name) {
+  const sc = SCENES[scene]
+  $("theta").value = sc.theta
+  $("focus").value = sc.focus
+  $("alpha").value = name === "tilted" ? sc.tilt : 0
+  draw()
+}
+
+function setStep(k) {
+  step = k
+  for (let i = 1; i <= 2; i++) $("st" + i).classList.toggle("on", i <= k)
+  draw()
+}
+
+function setScene(name) {
+  scene = name
+  $("sceneHouses").classList.toggle("on", name === "houses")
+  $("scenePerson").classList.toggle("on", name === "person")
+  preset("normal")
+}
+
+for (const id of ["theta", "alpha", "focus"]) $(id).oninput = draw
+setScene("houses")
+setStep(2)
+
+// Export mode, for the slides: tilt_lens_explorer.html?export=1&lens=normal|tilted&step=1|2
+const params = new URLSearchParams(location.search)
+if (params.get("export")) {
+  document.querySelectorAll(".controls").forEach(c => c.style.display = "none")
+  document.body.style.margin = "0"
+  preset(params.get("lens") || "normal")
+  setStep(+(params.get("step") || 2))
+  if (params.get("alpha") !== null) { $("alpha").value = params.get("alpha"); draw() }
+}
+async function savePNG(name, scale = 3) {
+  const svg = $("svg"), vb = svg.viewBox.baseVal
+  const xml = new XMLSerializer().serializeToString(svg)
+  const img = new Image()
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml)
+  await img.decode()
+  const c = document.createElement("canvas"); c.width = vb.width * scale; c.height = vb.height * scale
+  const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height)
+  ctx.drawImage(img, 0, 0, c.width, c.height)
+  return fetch("/save?name=" + name, {method: "POST", body: c.toDataURL("image/png")}).then(r => r.text())
+}
+</script>
+</body>
+</html>
